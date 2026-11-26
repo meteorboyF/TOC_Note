@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFA Tree — is the string accepted? — TOC Notes</title>
+<meta name="description" content="NFA and ε-NFA computation trees: every past UIU CSE 2233 tree / δ̂ question, with trees that grow level by level.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+<div class="layout">
+  <aside class="sidebar">
+    <h4>NFA Tree</h4>
+    <a href="#know"><span class="num">★</span><span>Everything you need to know</span></a>
+    <div id="side-types"></div>
+    
+    <h4 style="margin-top:16px">Tools</h4>
+    <input type="text" id="q-search" placeholder="filter: “2024”, “xyz”…" style="width:100%;font-family:var(--sans)">
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn" id="open-all" type="button">Expand all</button>
+      <button class="btn" id="close-all" type="button">Collapse</button>
+    </div>
+    <h4 style="margin-top:16px">Related</h4>
+    <a href="nfa.html"><span class="num">N</span><span>NFA</span></a><a href="enfa.html"><span class="num">ε</span><span>ε-NFA & ε-closure</span></a><a href="conversion.html"><span class="num">⇒</span><span>Conversion</span></a>
+  </aside>
+  <main>
+    <h1>NFA Tree — is the string accepted?</h1>
+    <p class="lead">Q3 of every mid since 2020 (3 marks): “Consider the following NFA, and show with the help of NFA-tree whether the string … is accepted or not.” Below are the method, 4 question types and every past tree question. Each tree grows one level at a time, with the set check and the exact answer to write.</p>
+    <section class="type-section" id="know">
+      <div class="type-head"><span class="tnum">★</span><h2>Everything you need to know about NFA trees</h2></div>
+
+      <div class="two-col">
+        <div class="card pad">
+          <h3>What the tree shows</h3>
+          <p style="margin:0">Every possible way the NFA can read the string. Root = start state. Each level reads one more symbol. A node has one child for each edge on that symbol. ε-edges (ε-NFA) give children on the <b>same</b> level.</p>
+        </div>
+        <div class="card pad">
+          <h3>Accepted or not?</h3>
+          <p style="margin:0"><b>Accepted</b> if at least one leaf, after the <b>whole</b> string is read, is an accept state (✓).<br><b>Rejected</b> if every branch either dies early (✗) or ends in a non-accept state.</p>
+        </div>
+      </div>
+      <div class="type-grid" style="margin-top:14px">
+        <div class="callout tip"><div class="callout-title">⚡ Check with sets first (30 seconds)</div>Active set after each symbol: S₀ = {q₀} (or ECLOSE(q₀)); S<sub>i+1</sub> = ECLOSE(∪ δ(p, a<sub>i+1</sub>)). If the last set contains an accept state, the answer is “accepted”. Then draw the tree knowing the answer. Every tree below shows this table.</div>
+        <div class="callout trap"><div class="callout-title">⚠ Common mistakes</div><ul style="margin:0"><li>Merging two branches that are in the same state. In the tree they stay separate.</li><li>Declaring “accepted” because an accept state appears in the middle.</li><li>Forgetting the start state’s self-loop on every level.</li><li>Forgetting ε-children after the last symbol.</li></ul></div>
+      </div>
+      <div class="callout good"><div class="callout-title">▶ Using the tree visualiser</div><b>Step ▶</b> adds one level (one symbol). <b>Show whole tree</b> draws everything. The NFA diagram above it highlights the active states and the edges just used. When the input is finished, accepting paths turn green and ✓ / ✗ mark the leaves. The green box under each question gives the conclusion sentence to write.</div>
+    </section>
+    <div id="types"></div>
+
+  </main>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="assets/js/common.js"></script>
+<script src="assets/vendor/viz-global.js"></script>
+<script src="assets/js/nfa-engine.js"></script>
+<script src="assets/js/nfa-build.js"></script>
+<script src="assets/js/dfa-viz.js"></script>
+<script src="assets/js/nfa-viz.js"></script>
+<script src="assets/data/nfa-data.js"></script>
+<script src="assets/data/topic-tree.js"></script>
+<script src="assets/js/topic-page.js"></script>
+
+</body>
+</html>

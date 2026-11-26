@@ -96,7 +96,7 @@
         <button class="btn reset" type="button">Reset</button>
         <button class="btn all" type="button">Show whole tree</button>
       </div>
-      <div class="chips" style="margin-top:8px">${strings.map(s => `<button type="button" class="chip" data-s="${esc(s)}">${esc(s || 'ε')}</button>`).join('')}</div>
+      <div class="chips" style="margin-top:8px">${strings.map(s => `<button type="button" class="chip ${opts.mark ? (NFA.run(n, s).accepted ? 'ok' : 'no') : ''}" data-s="${esc(s)}">${esc(s || 'ε')}</button>`).join('')}${opts.mark ? '<span class="small muted">&nbsp;green = accepted, red = rejected</span>' : ''}</div>
       <div class="tape"></div>
       <div class="status"></div>
       <h4>${opts.hat ? 'δ̂ (extended transition function)' : 'Set of active states after each symbol'}</h4>
@@ -113,7 +113,7 @@
       stop();
       w = s; pos = 0;
       bad = [...w].find(c => !n.sigma.includes(c)) || null;
-      if (!bad) { run = NFA.run(n, w); t = NFA.tree(n, w, 800); }
+      if (!bad) { run = NFA.run(n, w); t = NFA.tree(n, w, 300); }
       $('.inp').value = w;
       render(true);
     }
@@ -131,7 +131,7 @@
         const prev = run.steps[pos - 1].closed;
         for (const s of prev) for (const t2 of NFA.next(n, s, w[pos - 1])) fired.push([s, t2]);
       }
-      dia.ready.then(() => dia.highlight(st.closed, fired, done ? (acc ? 'final-ok' : 'final-no') : 'cur'));
+      dia.ready.then(() => dia.highlight(st.closed, fired, done && w.length ? (acc ? 'final-ok' : 'final-no') : 'cur'));
       let s = done
         ? (acc ? `<span class="verdict ok">✓ ACCEPTED</span><span>the final set ${esc(setTxt(n, st.closed))} contains an accept state (${n.accept.filter(x => st.closed.has(x)).join(', ')})</span>`
                : `<span class="verdict no">✗ REJECTED</span><span>the final set ${esc(setTxt(n, st.closed))} has no accept state${st.closed.size ? '' : ' — every branch died'}</span>`)
@@ -151,7 +151,9 @@
       const key = w + '|' + pos;
       if (key !== lastTreeKey) {
         lastTreeKey = key;
-        getViz().then(viz => {
+        if (t.truncated) {
+          $('.tree-host').innerHTML = '<span class="loading">This tree has more than 300 branches, too big to draw usefully. Use the active-set table above: it gives the same answer.</span>';
+        } else getViz().then(viz => {
           if (lastTreeKey !== key) return;
           $('.tree-host').replaceChildren(finish(viz.renderSVGElement(treeDot(n, t, pos, p, w)), 'tree-svg'));
         });
@@ -270,5 +272,18 @@
     return sub;
   }
 
-  window.NFAViz = { diagram, treeWidget, closureTable, convWidget };
+  // ---------- NFA transition table (sets) and 5-tuple ----------
+  function nfaTable(root, n, labels) {
+    const cols = [...n.sigma, ...(NFA.hasEps(n) ? [E] : [])];
+    let h = '<div class="table-scroll"><table class="tt"><thead><tr><th>δ</th>' + cols.map(a => `<th>${esc(a)}</th>`).join('') + '</tr></thead><tbody>';
+    for (const s of n.states) {
+      h += `<tr><td class="sn">${s === n.start ? '→' : ''}${n.accept.includes(s) ? '*' : ''}${esc(s)}</td>` +
+        cols.map(a => { const t = NFA.next(n, s, a); return `<td>${t.length ? esc('{' + t.join(',') + '}') : '∅'}</td>`; }).join('') + '</tr>';
+    }
+    root.innerHTML = h + '</tbody></table></div><p class="small muted" style="margin-top:6px">→ start, * accept. Each cell is a <b>set</b> of states (∅ = no edge).</p>' +
+      `<div class="tuple" style="margin-top:10px">N = (Q, Σ, δ, q₀, F)<br>Q = {${esc(n.states.join(', '))}}<br>Σ = {${esc(n.sigma.join(', '))}}<br>` +
+      `δ : Q × Σ${NFA.hasEps(n) ? '<sub>ε</sub>' : ''} → P(Q) &nbsp;(the table above)<br>q₀ = ${esc(n.start)}<br>F = {${esc(n.accept.join(', '))}}</div>`;
+  }
+
+  window.NFAViz = { diagram, treeWidget, closureTable, convWidget, nfaTable };
 })();

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ε-NFA & ε-closure — TOC Notes</title>
+<meta name="description" content="ε-NFAs and ε-closure: every past “compute the ε-closure” question, ε-NFA design and regular expression to ε-NFA, solved and verified.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+<div class="layout">
+  <aside class="sidebar">
+    <h4>ε-NFA & ε-closure</h4>
+    <a href="#know"><span class="num">★</span><span>Everything you need to know</span></a>
+    <div id="side-types"></div>
+    
+    <h4 style="margin-top:16px">Tools</h4>
+    <input type="text" id="q-search" placeholder="filter: “2024”, “xyz”…" style="width:100%;font-family:var(--sans)">
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn" id="open-all" type="button">Expand all</button>
+      <button class="btn" id="close-all" type="button">Collapse</button>
+    </div>
+    <h4 style="margin-top:16px">Related</h4>
+    <a href="nfa.html"><span class="num">N</span><span>NFA</span></a><a href="tree.html"><span class="num">🌳</span><span>NFA Tree</span></a><a href="conversion.html"><span class="num">⇒</span><span>Conversion</span></a>
+  </aside>
+  <main>
+    <h1>ε-NFA & ε-closure</h1>
+    <p class="lead">ε-moves let an automaton change state without reading input. This page covers the ε-closure (part (a) of most conversion questions), designing with ε, and converting a regular expression to an ε-NFA, with every past question of each type.</p>
+    <section class="type-section" id="know">
+      <div class="type-head"><span class="tnum">★</span><h2>Everything you need to know about ε</h2></div>
+
+      <div class="two-col">
+        <div class="card pad">
+          <h3>ε-edge</h3>
+          <p style="margin:0">An edge labelled ε moves to another state <b>without reading a symbol</b>. An ε-NFA is an NFA with δ : Q × Σ<sub>ε</sub> → P(Q). It is no more powerful than an NFA or DFA, just more convenient to design.</p>
+        </div>
+        <div class="card pad">
+          <h3>ε-closure</h3>
+          <p style="margin:0"><b>ECLOSE(q)</b> = every state reachable from q using <b>only</b> ε-edges (zero or more), <b>including q itself</b>.<br>For a set: ECLOSE(S) = ∪ ECLOSE(q), q ∈ S.</p>
+        </div>
+        <div class="card pad">
+          <h3>Acceptance with ε</h3>
+          <p style="margin:0">Start in ECLOSE(q₀). On each symbol: move, then take the ε-closure. Accept if the final set contains an accept state. An ε-move <i>after</i> the last symbol still counts.</p>
+        </div>
+        <div class="card pad">
+          <h3>Where you need it</h3>
+          <p style="margin:0"><a href="tree.html#t-eps">ε-NFA trees</a> (ε-children on the same level) and <a href="conversion.html#t-enfa-dia">ε-NFA → DFA</a> (start = ECLOSE(q₀), each cell = ECLOSE(move)).</p>
+        </div>
+      </div>
+    </section>
+    <div id="types"></div>
+
+  </main>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="assets/js/common.js"></script>
+<script src="assets/vendor/viz-global.js"></script>
+<script src="assets/js/nfa-engine.js"></script>
+<script src="assets/js/nfa-build.js"></script>
+<script src="assets/js/dfa-viz.js"></script>
+<script src="assets/js/nfa-viz.js"></script>
+<script src="assets/data/nfa-data.js"></script>
+<script src="assets/data/topic-enfa.js"></script>
+<script src="assets/js/topic-page.js"></script>
+
+</body>
+</html>

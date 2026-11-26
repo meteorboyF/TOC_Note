@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversion — NFA / ε-NFA → DFA — TOC Notes</title>
+<meta name="description" content="Subset construction for NFA and ε-NFA to DFA: every past UIU CSE 2233 conversion question, filled in one cell at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Conversion</h4>
+    <a href="#know"><span class="num">★</span><span>Everything you need to know</span></a>
+    <div id="side-types"></div>
+    <a href="#playground"><span class="num">⚙</span><span>Try your own NFA</span></a>
+    <h4 style="margin-top:16px">Tools</h4>
+    <input type="text" id="q-search" placeholder="filter: “2024”, “xyz”…" style="width:100%;font-family:var(--sans)">
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn" id="open-all" type="button">Expand all</button>
+      <button class="btn" id="close-all" type="button">Collapse</button>
+    </div>
+    <h4 style="margin-top:16px">Related</h4>
+    <a href="nfa.html"><span class="num">N</span><span>NFA</span></a><a href="enfa.html"><span class="num">ε</span><span>ε-NFA & ε-closure</span></a><a href="tree.html"><span class="num">🌳</span><span>NFA Tree</span></a>
+  </aside>
+  <main>
+    <h1>Conversion — NFA / ε-NFA → DFA</h1>
+    <p class="lead">Q4 (and sometimes Q5) of every mid: “Convert the following NFA / ε-NFA to an equivalent DFA” (4–6 marks). This page covers the subset construction, 4 question types (diagram or table, with or without ε) and every past conversion question. Each one shows the NFA table, the ε-closures and the DFA table filled one cell at a time, then the resulting DFA, which you can run.</p>
+    <section class="type-section" id="know">
+      <div class="type-head"><span class="tnum">★</span><h2>Everything you need to know about the conversion</h2></div>
+
+      <div class="two-col">
+        <div class="card pad">
+          <h3>The idea (subset construction)</h3>
+          <p style="margin:0">After reading some input, an NFA is in a <b>set</b> of states. Make each such set <b>one DFA state</b>. There are finitely many sets, so the result is a DFA that accepts exactly the same strings.</p>
+        </div>
+        <div class="card pad">
+          <h3>The algorithm</h3>
+          <p style="margin:0">start = {q₀} (ε-NFA: ECLOSE(q₀))<br>δ'(S, a) = ∪<sub>p∈S</sub> δ(p, a) (ε-NFA: then take ECLOSE)<br>New set → new row; repeat until no new sets.<br>F' = sets containing an NFA accept state.</p>
+        </div>
+      </div>
+      <div class="type-grid" style="margin-top:14px">
+        <div class="callout tip"><div class="callout-title">✅ Exam checklist</div><ol style="margin:0"><li>NFA transition table (cells are sets).</li><li>ε-closures (if ε).</li><li>DFA table: → on the start row, * on accept rows, ∅ row if needed.</li><li>Diagram: one circle per row, double circles for *, one edge per symbol.</li></ol></div>
+        <div class="callout trap"><div class="callout-title">⚠ Where marks are lost</div><ul style="margin:0"><li>Start state {q₀} instead of ECLOSE(q₀).</li><li>Forgetting to close after moving.</li><li>Missing the ∅ dead state.</li><li>Calling a set accepting only if it is <i>all</i> accept states (any one is enough).</li><li>An ε column in the DFA (there is none).</li></ul></div>
+      </div>
+    </section>
+    <div id="types"></div>
+    <section class="type-section" id="playground">
+      <div class="type-head"><span class="tnum">⚙</span><h2>Try your own NFA</h2><span class="pill">NFA / ε-NFA playground</span></div>
+
+      <p>Type any NFA or ε-NFA from class or a practice sheet. You get its table, ε-closures, tree and step-by-step conversion. Format: one transition per line, <code>from symbols to</code>. Use <code>ε</code> or <code>eps</code> for epsilon, and commas for several symbols or targets.</p>
+      <div class="card widget">
+        <div class="widget-row"><select id="pg-load" class="btn"></select></div>
+        <textarea id="pg-text" spellcheck="false" rows="10" style="width:100%;font-family:var(--mono);font-size:.9rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px">sigma 0 1
+start q0
+accept q2
+q0 0,1 q0
+q0 0 q1
+q1 1 q2</textarea>
+        <div class="widget-row" style="margin-top:8px"><label>string for the tree: <input type="text" id="pg-str" value="1101" style="width:140px"></label><button class="btn primary" id="pg-go" type="button">Build ▶</button><span id="pg-err" style="color:var(--reject)"></span></div>
+        <div id="pg-out"></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="assets/js/common.js"></script>
+<script src="assets/vendor/viz-global.js"></script>
+<script src="assets/js/nfa-engine.js"></script>
+<script src="assets/js/nfa-build.js"></script>
+<script src="assets/js/dfa-viz.js"></script>
+<script src="assets/js/nfa-viz.js"></script>
+<script src="assets/data/nfa-data.js"></script>
+<script src="assets/data/topic-conv.js"></script>
+<script src="assets/js/topic-page.js"></script>
+<script src="assets/js/playground.js"></script>
+</body>
+</html>

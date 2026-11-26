@@ -4,7 +4,10 @@
     ['index.html', 'Home'],
     ['concepts.html', 'Basic Concepts'],
     ['dfa.html', 'DFA'],
-    ['nfa.html', 'NFA & Conversion'],
+    ['nfa.html', 'NFA'],
+    ['enfa.html', 'ε-NFA'],
+    ['tree.html', 'NFA Tree'],
+    ['conversion.html', 'Conversion'],
     ['papers.html', 'Past Papers'],
   ];
   const here = location.pathname.split('/').pop() || 'index.html';

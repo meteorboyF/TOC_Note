@@ -6,10 +6,13 @@ Interactive study notes for the UIU CSE 2233 mid-term, built from 21 past papers
 
 - **Basic Concepts** — symbols, alphabets, strings, Σⁿ, languages, the 5-tuple, δ̂, with small interactive tools.
 - **DFA** — 12 question types (recipe, tricks, traps), with every past DFA question solved: state meanings, step-by-step construction, transition table, 5-tuple and an interactive step-by-step visualiser.
-- **NFA & Conversion** — NFA basics, ε-closure, NFA trees (Q3) and NFA / ε-NFA → DFA (Q4/Q5): every past tree and conversion question (41) with a level-by-level tree, a cell-by-cell subset-construction stepper and the resulting runnable DFA, plus a playground for your own NFAs.
+- **NFA** — NFA basics + 8 design types (Q2) with every past NFA design question, each machine-checked.
+- **ε-NFA & ε-closure** — ε-closure types, designing with ε, regular expression → ε-NFA (Sipser’s construction).
+- **NFA Tree** — 4 tree types (guessing NFAs, cyclic NFAs, ε-NFA trees, δ̂ / input process) with every past tree question.
+- **Conversion** — NFA / ε-NFA → DFA (diagram or table given), every past conversion filled one cell at a time, plus a playground.
 - **Past Papers** — every paper question by question, tagged by topic and linked to its solution.
 
-Coming next: NFA design (Q2), regular expressions (Q5).
+Coming next: regular expressions (Q5).
 
 ## How the DFAs are made (and checked)
 
@@ -24,7 +27,12 @@ node tools/build.mjs          # rebuild + verify
 node tools/build.mjs --dump   # also print every state, to write state meanings
 ```
 
-NFA questions are transcribed from the paper figures into `assets/data/nfa-data.js`; the algorithms (`assets/js/nfa-engine.js`) run in the browser. `node tools/test-nfa.cjs` checks every converted DFA against its NFA on all strings up to length 8 and every tree against set simulation.
+NFA pages: past-paper machines are transcribed from the figures into `assets/data/nfa-data.js`; each topic page is described by `assets/data/topic-*.js` (types + questions) and rendered by `assets/js/topic-page.js`. NFA-design answers are built by `assets/js/nfa-build.js` (starts/contains/ends chains with overlap shortcuts; RE → ε-NFA). The HTML pages come from `python3 tools/make-topic-pages.py`.
+
+```bash
+node tools/test-nfa.cjs      # conversions & trees agree with the NFA
+node tools/test-topics.cjs   # every machine on the topic pages accepts exactly its language
+```
 
 Diagrams are laid out in the browser by Graphviz ([viz-js](https://github.com/mdaines/viz-js), vendored in `assets/vendor/`).
 
