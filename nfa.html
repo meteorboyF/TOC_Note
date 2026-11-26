@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFA, ε-closure, Trees & Conversion — TOC Notes</title>
+<meta name="description" content="NFA and ε-NFA: ε-closure, NFA trees, and NFA/ε-NFA to DFA conversion, with every past UIU CSE 2233 mid question solved step by step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+<div class="layout">
+  <aside class="sidebar">
+    <h4>NFA & conversion</h4>
+    <a href="#plan"><span class="num">★</span><span>What the CT asks</span></a>
+    <a href="#basics"><span class="num">1</span><span>NFA basics</span></a>
+    <a href="#closure"><span class="num">2</span><span>ε-NFA & ε-closure</span></a>
+    <a href="#tree"><span class="num">3</span><span>NFA tree (Q3)</span><span class="count" id="list-tree-n"></span></a>
+    <a href="#nfa2dfa"><span class="num">4</span><span>NFA → DFA</span><span class="count" id="list-nfa-n"></span></a>
+    <a href="#enfa2dfa"><span class="num">5</span><span>ε-NFA → DFA</span><span class="count" id="list-enfa-n"></span></a>
+    <a href="#playground"><span class="num">⚙</span><span>Try your own NFA</span></a>
+  </aside>
+  <main>
+    <h1>NFA, ε-closure, Trees & Conversion</h1>
+    <p class="lead">Everything for the <b>tree</b> question (Q3) and the <b>conversion</b> question (Q4/Q5): the ideas, a recipe for each type, the traps, and every past question solved step by step. You can step through each NFA tree and fill each conversion table one cell at a time.</p>
+
+    <section class="type-section" id="plan">
+      <div class="type-head"><span class="tnum">★</span><h2>What the CT / mid asks</h2></div>
+      <div class="type-grid">
+        <div class="callout tip">
+          <div class="callout-title">🧭 Question types</div>
+          <ol>
+            <li><b>ε-closure of each state</b> (2 marks): list ECLOSE(q) for every q.</li>
+            <li><b>NFA tree</b> (3 marks): draw the tree for a string and say accepted / rejected.</li>
+            <li><b>NFA → DFA</b> (4–6 marks): subset construction, transition table (+ diagram).</li>
+            <li><b>ε-NFA → DFA</b> (4–6 marks): the same, but with ε-closures.</li>
+          </ol>
+        </div>
+        <div class="callout good">
+          <div class="callout-title">⏱ Study order</div>
+          <ol>
+            <li>Read sections 1–2 (15 min). ε-closure is used in everything else.</li>
+            <li>Section 3: do 3 tree questions on paper, then check them with the visualiser.</li>
+            <li>Sections 4–5: fill a conversion table yourself, then press <b>Next cell</b> to compare cell by cell.</li>
+            <li>Use <b>Try your own NFA</b> to check any NFA from class or practice sheets.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 -->
+    <section class="type-section" id="basics">
+      <div class="type-head"><span class="tnum">1</span><h2>NFA basics</h2><span class="pill">nondeterminism</span></div>
+      <p>An <b>NFA</b> (nondeterministic finite automaton) is like a DFA, except that from a state, on a symbol, it may go to <b>several</b> states, to <b>one</b>, or to <b>none</b>. You can think of it as trying all possibilities in parallel: it keeps a <b>set</b> of active states.</p>
+      <div class="two-col">
+        <div class="card pad">
+          <h3>Formal definition</h3>
+          <p style="margin:0">N = (Q, Σ, δ, q₀, F), the same as a DFA except<br><b>δ : Q × Σ<sub>ε</sub> → P(Q)</b><br>(P(Q) = the set of all subsets of Q; Σ<sub>ε</sub> = Σ ∪ {ε}). So δ(q, a) is a <b>set</b>, possibly ∅.</p>
+        </div>
+        <div class="card pad">
+          <h3>When is a string accepted?</h3>
+          <p style="margin:0">If <b>at least one</b> way of reading the whole string ends in an accept state. Branches that get stuck (no edge for the next symbol) just die. They do not cause rejection by themselves.</p>
+        </div>
+      </div>
+      <div class="callout trap" style="margin-top:14px"><div class="callout-title">⚠ DFA vs NFA in one line</div>A DFA has exactly one edge per symbol from every state. An NFA can have 0, 1 or many, plus ε-edges. They recognise exactly the same languages: every NFA can be converted to a DFA (sections 4–5).</div>
+      <p>Example: this NFA accepts strings ending in <code>01</code>. It “guesses” when the final <code>01</code> starts. Run <code>1101</code> and watch the set of active states:</p>
+      <div class="card pad" data-example-tree="ends01" data-strings="1101,0110,001"></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="type-section" id="closure">
+      <div class="type-head"><span class="tnum">2</span><h2>ε-NFA & ε-closure</h2><span class="pill">used in every ε question</span></div>
+      <p>An <b>ε-edge</b> lets the machine change state <b>without reading any symbol</b>. The <b>ε-closure</b> of a state q, written ECLOSE(q), is the set of all states reachable from q using <b>only ε-edges</b> (zero or more of them), <b>including q itself</b>.</p>
+      <div class="type-grid">
+        <div class="callout tip recipe">
+          <div class="callout-title">🧭 Recipe: ECLOSE(q)</div>
+          <ol>
+            <li>Start with {q}. A state is always in its own closure.</li>
+            <li>Add every state reachable from q by one ε-edge.</li>
+            <li>From each newly added state, follow its ε-edges too. Repeat until nothing new appears.</li>
+            <li>For a <b>set</b>: ECLOSE(S) = union of ECLOSE(q) for q ∈ S.</li>
+          </ol>
+        </div>
+        <div class="callout trap">
+          <div class="callout-title">💡 Tricks & traps</div>
+          <ul>
+            <li><b>Never</b> follow a symbol edge (a, 0, 1…) while computing a closure. Only ε.</li>
+            <li>Chains count: q –ε→ r –ε→ s puts <b>both</b> r and s in ECLOSE(q).</li>
+            <li>ε-edges are one-way. q –ε→ r does <b>not</b> put q in ECLOSE(r).</li>
+            <li>A state with no ε-edges: ECLOSE(q) = {q}. Never write ∅.</li>
+            <li>Make the closure table first. You reuse it in every row of the conversion.</li>
+          </ul>
+        </div>
+      </div>
+      <p>Example: the ε-NFA from Fall 2025 Q3 / Summer 2023 Q5:</p>
+      <div class="card pad"><div class="viz-stage"><div class="svg-host" data-example-diagram="wiki"></div></div><div style="margin-top:12px" data-example-closure="wiki"></div></div>
+      <p style="margin-top:14px">Past questions that ask for the ε-closure of each state (the closure table is step 1 in each solution): <span class="chips" id="list-closure" style="display:inline-flex"></span></p>
+    </section>
+
+    <!-- 3 -->
+    <section class="type-section" id="tree">
+      <div class="type-head"><span class="tnum">3</span><h2>NFA tree — is the string accepted?</h2><span class="pill">Q3 · 3 marks</span></div>
+      <div class="callout"><div class="callout-title">🔍 How to recognise it</div>“Show with the help of NFA-tree whether the string … is accepted or not”, “compute δ̂ for the string …”, or “find out if the strings are accepted, show the input process”.</div>
+      <div class="type-grid">
+        <div class="callout tip recipe">
+          <div class="callout-title">🧭 Recipe</div>
+          <ol>
+            <li><b>Root</b> = the start state.</li>
+            <li>Read the next symbol. For <b>every</b> edge on that symbol from a node, draw a child and label the edge with the symbol.</li>
+            <li><b>ε-NFA:</b> before reading, also draw ε-children (label the edge ε). They stay on the same input position.</li>
+            <li>A node with no edge for the next symbol (and no ε-edge) is a <b>dead branch ✗</b>. Stop it there.</li>
+            <li>After the last symbol, look at the leaves. If <b>any</b> leaf is an accept state, the string is <b>accepted ✓</b>. Otherwise it is rejected.</li>
+            <li>Write the conclusion with an accepting path, e.g. <code>A –0→ A –0→ B –1→ C</code>.</li>
+          </ol>
+        </div>
+        <div class="callout trap">
+          <div class="callout-title">💡 Tricks & traps</div>
+          <ul>
+            <li>The <b>whole</b> string must be read. Passing through an accept state in the middle does not count.</li>
+            <li>One accepting leaf is enough. Dead branches never make the answer “rejected”.</li>
+            <li>A symbol not in the NFA’s edges (e.g. c in Summer 2019) kills every branch → rejected.</li>
+            <li>ε at the end: after the last symbol, still follow ε-edges. An ε-move can reach an accept state.</li>
+            <li>Quick check: the <b>set</b> of active states per step (the δ̂ table under each tree). Accepted ⇔ the final set contains an accept state.</li>
+            <li>Self-loops (like A on 0,1) make the tree grow fast. Draw it level by level and keep the levels aligned.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout good"><div class="callout-title">▶ Using the tree visualiser</div>Press <b>Step ▶</b> to add one level at a time (one symbol), or <b>Show whole tree</b>. The diagram above the tree highlights the set of active states and the edges just used. When the input is finished, the accepting path is coloured.</div>
+      <div class="qlist-title">Past tree questions (<span id="list-tree-n2"></span>)</div>
+      <div id="list-tree"></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="type-section" id="nfa2dfa">
+      <div class="type-head"><span class="tnum">4</span><h2>NFA → DFA (subset construction)</h2><span class="pill">no ε-edges</span></div>
+      <div class="callout"><div class="callout-title">🔍 The idea</div>A DFA state = a <b>set</b> of NFA states (all the states the NFA could be in). Build only the sets you actually reach, starting from the start state.</div>
+      <div class="type-grid">
+        <div class="callout tip recipe">
+          <div class="callout-title">🧭 Recipe</div>
+          <ol>
+            <li>DFA start state = <b>{q₀}</b>. Put it as the first row of the table.</li>
+            <li>For the row S and each symbol a: <b>δ'(S, a) = ∪ δ(p, a) for every p ∈ S</b>. Look up each state’s edges on a and take the union.</li>
+            <li>If the result is a set you have not seen, <b>add it as a new row</b>.</li>
+            <li>Repeat until every row is filled and no new sets appear.</li>
+            <li>If you get ∅ (no moves), add an ∅ row that loops to itself on every symbol: the <b>dead state</b>.</li>
+            <li><b>Accept states</b> = every set that <b>contains at least one</b> NFA accept state. Mark them with *.</li>
+            <li>Draw the diagram from the table: one circle per row, double circle for * rows.</li>
+          </ol>
+        </div>
+        <div class="callout trap">
+          <div class="callout-title">💡 Tricks & traps</div>
+          <ul>
+            <li>Write sets in a <b>fixed order</b> ({A,B,D} not {D,A,B}) so you notice when a set repeats.</li>
+            <li>{A,B} and {B,A} are the same state, and so are {A,B,B} and {A,B}.</li>
+            <li>Do not forget the ∅ dead state if any cell is empty. A DFA must be complete.</li>
+            <li>A set is accepting if it contains <b>any</b> final state, not all of them.</li>
+            <li>Only reachable sets go in the table. Do not list all 2ⁿ subsets.</li>
+            <li>Check: the number of rows = the number of DFA states in your diagram.</li>
+          </ul>
+        </div>
+      </div>
+      <p>Worked example: the “ends with 01” NFA from section 1. Press <b>Next cell</b> to fill the table one cell at a time:</p>
+      <div class="card pad"><div class="viz-stage"><div class="svg-host" data-example-diagram="ends01"></div></div><div data-example-conv="ends01"></div></div>
+      <div class="qlist-title">Past NFA → DFA questions (<span id="list-nfa-n2"></span>)</div>
+      <div id="list-nfa"></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="type-section" id="enfa2dfa">
+      <div class="type-head"><span class="tnum">5</span><h2>ε-NFA → DFA</h2><span class="pill">subset construction + ε-closure</span></div>
+      <div class="type-grid">
+        <div class="callout tip recipe">
+          <div class="callout-title">🧭 Recipe (two changes from section 4)</div>
+          <ol>
+            <li>Make the <b>ε-closure table</b> for every state first.</li>
+            <li><b>DFA start state = ECLOSE(q₀)</b>, not {q₀}.</li>
+            <li>For a row S and a symbol a: <b>move</b> first (union of δ(p, a) for p ∈ S), <b>then</b> take the ε-closure of that union: <b>δ'(S, a) = ECLOSE( ∪ δ(p, a) )</b>.</li>
+            <li>New set → new row. ∅ → dead state. Repeat until done.</li>
+            <li>Accept states = sets containing an NFA accept state.</li>
+            <li>The DFA has <b>no ε column</b> and no ε-edges.</li>
+          </ol>
+        </div>
+        <div class="callout trap">
+          <div class="callout-title">💡 Tricks & traps</div>
+          <ul>
+            <li>Order: <b>move, then close</b>. Each row is already closed, so you do not close before moving.</li>
+            <li>Forgetting ECLOSE on the start state is the most common mistake. It changes the whole table.</li>
+            <li>Because of the closure, the start set often already contains an accept state. Then the DFA accepts ε.</li>
+            <li>ε-closure of ∅ is ∅ (dead state).</li>
+            <li>Write each cell in the exam as: δ'({1,2,3}, 0) = ECLOSE({2,4}) = {2,3,4}. Examiners give step marks for this.</li>
+          </ul>
+        </div>
+      </div>
+      <p>Worked example: the ε-NFA from section 2 (Fall 2025 Q3 / Summer 2023 Q5):</p>
+      <div class="card pad"><div data-example-conv="wiki"></div></div>
+      <div class="qlist-title">Past ε-NFA → DFA questions (<span id="list-enfa-n2"></span>)</div>
+      <div id="list-enfa"></div>
+    </section>
+
+    <!-- playground -->
+    <section class="type-section" id="playground">
+      <div class="type-head"><span class="tnum">⚙</span><h2>Try your own NFA</h2></div>
+      <p>Type any NFA or ε-NFA from class, a practice sheet or a friend’s question. You get its ε-closures, the tree for a string, and the step-by-step conversion. Format: one transition per line, <code>from symbols to</code>. Use <code>ε</code> or <code>eps</code> for epsilon, and commas for several symbols or targets.</p>
+      <div class="card widget">
+        <div class="widget-row"><select id="pg-load" class="btn"></select></div>
+        <textarea id="pg-text" spellcheck="false" rows="10" style="width:100%;font-family:var(--mono);font-size:.9rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px">sigma 0 1
+start q0
+accept q2
+q0 0,1 q0
+q0 0 q1
+q1 1 q2</textarea>
+        <div class="widget-row" style="margin-top:8px"><label>string for the tree: <input type="text" id="pg-str" value="1101" style="width:140px"></label><button class="btn primary" id="pg-go" type="button">Build ▶</button><span id="pg-err" style="color:var(--reject)"></span></div>
+        <div id="pg-out"></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="assets/js/common.js"></script>
+<script src="assets/vendor/viz-global.js"></script>
+<script src="assets/js/nfa-engine.js"></script>
+<script src="assets/js/dfa-viz.js"></script>
+<script src="assets/js/nfa-viz.js"></script>
+<script src="assets/data/nfa-data.js"></script>
+<script src="assets/js/nfa-page.js"></script>
+</body>
+</html>

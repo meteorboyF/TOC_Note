@@ -4,6 +4,7 @@
     ['index.html', 'Home'],
     ['concepts.html', 'Basic Concepts'],
     ['dfa.html', 'DFA'],
+    ['nfa.html', 'NFA & Conversion'],
     ['papers.html', 'Past Papers'],
   ];
   const here = location.pathname.split('/').pop() || 'index.html';

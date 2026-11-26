@@ -6,9 +6,10 @@ Interactive study notes for the UIU CSE 2233 mid-term, built from 21 past papers
 
 - **Basic Concepts** — symbols, alphabets, strings, Σⁿ, languages, the 5-tuple, δ̂, with small interactive tools.
 - **DFA** — 12 question types (recipe, tricks, traps), with every past DFA question solved: state meanings, step-by-step construction, transition table, 5-tuple and an interactive step-by-step visualiser.
+- **NFA & Conversion** — NFA basics, ε-closure, NFA trees (Q3) and NFA / ε-NFA → DFA (Q4/Q5): every past tree and conversion question (41) with a level-by-level tree, a cell-by-cell subset-construction stepper and the resulting runnable DFA, plus a playground for your own NFAs.
 - **Past Papers** — every paper question by question, tagged by topic and linked to its solution.
 
-Coming next: NFA, ε-NFA, NFA/ε-NFA → DFA, NFA trees, regular expressions.
+Coming next: NFA design (Q2), regular expressions (Q5).
 
 ## How the DFAs are made (and checked)
 
@@ -22,6 +23,8 @@ The site is static (no build step needed to view it). DFA content lives in `tool
 node tools/build.mjs          # rebuild + verify
 node tools/build.mjs --dump   # also print every state, to write state meanings
 ```
+
+NFA questions are transcribed from the paper figures into `assets/data/nfa-data.js`; the algorithms (`assets/js/nfa-engine.js`) run in the browser. `node tools/test-nfa.cjs` checks every converted DFA against its NFA on all strings up to length 8 and every tree against set simulation.
 
 Diagrams are laid out in the browser by Graphviz ([viz-js](https://github.com/mdaines/viz-js), vendored in `assets/vendor/`).
 

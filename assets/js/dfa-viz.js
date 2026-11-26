@@ -16,7 +16,10 @@
     const L = [
       'digraph G {',
       'rankdir=LR; bgcolor="transparent"; nodesep=0.32; ranksep=0.5; pad=0.15;',
-      'node [shape=circle fontname="JetBrains Mono" fontsize=13 width=0.56 height=0.56 fixedsize=true];',
+      // long names (e.g. sets like {q0,q1} from NFA → DFA conversion) need circles that grow
+      d.states.some(s => s.name.length > 3)
+        ? 'node [shape=circle fontname="JetBrains Mono" fontsize=11 margin=0.03 fixedsize=false];'
+        : 'node [shape=circle fontname="JetBrains Mono" fontsize=13 width=0.56 height=0.56 fixedsize=true];',
       'edge [fontname="JetBrains Mono" fontsize=12 arrowsize=0.7];',
       '__s [shape=point style=invis width=0.01 height=0.01 label=""];',
       `__s -> n0 [id="${prefix}es" class="start"];`,
@@ -24,7 +27,7 @@
     d.states.forEach((s, i) => {
       if (hideDead && s.dead) return;
       const cls = ['state', s.accept && 'accept', s.dead && 'dead'].filter(Boolean).join(' ');
-      const shape = s.accept ? ' shape=doublecircle width=0.5 height=0.5' : '';
+      const shape = s.accept ? (s.name.length > 3 || d.states.some(x => x.name.length > 3) ? ' shape=doublecircle' : ' shape=doublecircle width=0.5 height=0.5') : '';
       L.push(`n${i} [id="${prefix}n${i}" label="${s.name}" class="${cls}"${shape}];`);
     });
     const groups = new Map();

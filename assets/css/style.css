@@ -275,3 +275,16 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
   .paper table.t td { display: inline-block; width: auto !important; border: 0; padding: 2px 6px 2px 0; }
   .paper table.t td:last-child { display: block; }
 }
+
+/* NFA page */
+.dfa-svg g.edge.eps path { stroke-dasharray: 5 3; }
+.tree-svg g.edge.fire path { stroke: var(--accept); }
+.tree-svg g.edge.fire polygon { fill: var(--accept); stroke: var(--accept); }
+.tree-svg g.edge.fire text { fill: var(--accept); }
+.tree-stage { overflow-x: auto; }
+.tree-stage .svg-host { justify-content: flex-start; }
+.tree-stage svg { max-width: none; }
+@media (min-width: 700px) { .tree-stage .svg-host { justify-content: center; } }
+table.tt.hat td { text-align: left; }
+table.tt tr.cur td { background: var(--cur-fill); }
+select.btn { font-family: var(--sans); }
