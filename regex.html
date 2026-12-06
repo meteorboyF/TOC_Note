@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regular Expressions — TOC Notes</title>
+<meta name="description" content="Regular expressions: basics, building blocks, identities and every past UIU CSE 2233 mid RE question by category, each answer machine-checked, with an answer checker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+<div class="layout">
+  <aside class="sidebar">
+    <h4>Regular expressions</h4>
+    <a href="#basics"><span class="num">★</span><span>Basics</span></a>
+    <a href="#blocks"><span class="num">▦</span><span>Building blocks</span></a>
+    <a href="#algebra"><span class="num">=</span><span>Identities</span></a>
+    <a href="#kleene"><span class="num">⇄</span><span>RE ⇔ automata</span></a>
+    <a href="#playground"><span class="num">⚙</span><span>RE playground</span></a>
+    <div id="side-types"></div>
+    <h4 style="margin-top:16px">Tools</h4>
+    <input type="text" id="q-search" placeholder="filter: “2024”, “aa”…" style="width:100%;font-family:var(--sans)">
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn" id="open-all" type="button">Expand all</button>
+      <button class="btn" id="close-all" type="button">Collapse</button>
+    </div>
+  </aside>
+  <main>
+    <h1>Regular Expressions</h1>
+    <p class="lead">Q5 of every mid (3–6 marks): “Design regular expressions for the following languages”, plus older questions on reading REs, checking strings, story problems and DFA → RE. The basics come first, then every past question sorted into 7 categories. Each answer has been machine-checked, and you can type your own RE to have it checked automatically.</p>
+
+    <section class="type-section" id="basics">
+      <div class="type-head"><span class="tnum">★</span><h2>Basics</h2></div>
+      <p>A <b>regular expression</b> (RE) is a short formula that describes a language. Formally (Sipser, Def. 1.52), R is a regular expression if R is</p>
+      <div class="two-col">
+        <div class="card pad">
+          <ol style="margin:0">
+            <li><b>a</b> for some symbol a ∈ Σ, meaning the language {a};</li>
+            <li><b>ε</b>, meaning {ε} (only the empty string);</li>
+            <li><b>∅</b>, meaning the empty language (no strings at all);</li>
+            <li><b>(R₁ + R₂)</b> (also written R₁ ∪ R₂): union;</li>
+            <li><b>(R₁R₂)</b>: concatenation;</li>
+            <li><b>(R₁*)</b>: star, zero or more copies.</li>
+          </ol>
+        </div>
+        <div class="card pad">
+          <h3>Operators at a glance</h3>
+          <table class="t">
+            <tr><th>RE</th><th>language</th></tr>
+            <tr><td class="mono">a + b</td><td>{a, b}</td></tr>
+            <tr><td class="mono">ab</td><td>{ab}</td></tr>
+            <tr><td class="mono">a*</td><td>{ε, a, aa, aaa, …}</td></tr>
+            <tr><td class="mono">a⁺ = aa*</td><td>{a, aa, aaa, …} (one or more)</td></tr>
+            <tr><td class="mono">(a + b)*</td><td>Σ*, every string over {a, b}</td></tr>
+            <tr><td class="mono">(ab)*</td><td>{ε, ab, abab, …}</td></tr>
+            <tr><td class="mono">a³ = aaa</td><td>{aaa}</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="type-grid" style="margin-top:14px">
+        <div class="callout tip"><div class="callout-title">📐 Precedence</div><b>* (and ⁺) first, then concatenation, then +.</b><br>ab* + c = (a(b*)) + c. Use brackets whenever in doubt: (ab)* ≠ ab*.</div>
+        <div class="callout trap"><div class="callout-title">⚠ ε vs ∅</div><b>ε</b> is a string (length 0); <b>∅</b> is a language with no strings.<br>Rε = R, but R∅ = ∅. ∅* = {ε}. In the exam, ε usually appears as an option: (ε + a) = “a or nothing”.</div>
+      </div>
+      <div class="callout"><div class="callout-title">Σ shorthand</div>We write <b>Σ</b> for “any one symbol” (a + b, or a + b + c, …), so Σ* is “any string” and ΣΣ is “any two symbols”. Always say what Σ is in your answer.</div>
+    </section>
+
+    <section class="type-section" id="blocks">
+      <div class="type-head"><span class="tnum">▦</span><h2>Building blocks (cheat sheet)</h2><span class="pill">Σ = {a, b} unless stated</span></div>
+      <div class="table-scroll"><table class="t">
+        <tr><th>language</th><th>regular expression</th></tr>
+        <tr><td>starts with x / ends with x / contains x</td><td class="mono">xΣ* &nbsp;/&nbsp; Σ*x &nbsp;/&nbsp; Σ*xΣ*</td></tr>
+        <tr><td>starts and ends with b</td><td class="mono">b + bΣ*b</td></tr>
+        <tr><td>starts and ends with the same symbol</td><td class="mono">a + b + aΣ*a + bΣ*b</td></tr>
+        <tr><td>starts and ends with different symbols</td><td class="mono">aΣ*b + bΣ*a</td></tr>
+        <tr><td>even length / odd length / multiple of k</td><td class="mono">(ΣΣ)* &nbsp;/&nbsp; Σ(ΣΣ)* &nbsp;/&nbsp; (Σᵏ)*</td></tr>
+        <tr><td>length at most 3 / exactly 3</td><td class="mono">(ε + Σ)(ε + Σ)(ε + Σ) &nbsp;/&nbsp; ΣΣΣ</td></tr>
+        <tr><td>k-th symbol from the right is b</td><td class="mono">Σ*bΣᵏ⁻¹</td></tr>
+        <tr><td>exactly one a / at least one a / at most one a</td><td class="mono">b*ab* &nbsp;/&nbsp; Σ*aΣ* &nbsp;/&nbsp; b*(ε + a)b*</td></tr>
+        <tr><td>even number of a’s</td><td class="mono">b*(ab*ab*)*</td></tr>
+        <tr><td>number of a’s multiple of 3</td><td class="mono">b*(ab*ab*ab*)*</td></tr>
+        <tr><td>no two consecutive b’s</td><td class="mono">(a + ba)*(ε + b)</td></tr>
+        <tr><td>neither aa nor bb (alternating)</td><td class="mono">(ε + b)(ab)*(ε + a)</td></tr>
+        <tr><td>does not contain xxx (Σ = {x, y})</td><td class="mono">(y + xy + xxy)*(ε + x + xx)</td></tr>
+        <tr><td>every a is followed by b</td><td class="mono">(b + ab)*</td></tr>
+        <tr><td>does not end with ab</td><td class="mono">ε + a + b + Σ*(aa + ba + bb)</td></tr>
+        <tr><td>aⁱbʲ (any i, j) / i, j ≥ 1</td><td class="mono">a*b* &nbsp;/&nbsp; aa*bb*</td></tr>
+      </table></div>
+    </section>
+
+    <section class="type-section" id="algebra">
+      <div class="type-head"><span class="tnum">=</span><h2>Identities (simplify & compare REs)</h2></div>
+      <div class="two-col">
+        <div class="card pad"><table class="t">
+          <tr><td class="mono">R + ∅ = R</td><td class="mono">Rε = εR = R</td></tr>
+          <tr><td class="mono">R∅ = ∅R = ∅</td><td class="mono">∅* = ε, ε* = ε</td></tr>
+          <tr><td class="mono">R + R = R</td><td class="mono">R + S = S + R</td></tr>
+          <tr><td class="mono">R(S + T) = RS + RT</td><td class="mono">(R + S)T = RT + ST</td></tr>
+        </table></div>
+        <div class="card pad"><table class="t">
+          <tr><td class="mono">(R*)* = R*</td><td class="mono">R*R* = R*</td></tr>
+          <tr><td class="mono">RR* = R*R = R⁺</td><td class="mono">ε + RR* = R*</td></tr>
+          <tr><td class="mono">(R + S)* = (R*S*)*</td><td class="mono">(RS)*R = R(SR)*</td></tr>
+          <tr><td colspan="2"><b>Arden’s rule:</b> X = AX + B ⇒ X = A*B (if ε ∉ A)</td></tr>
+        </table></div>
+      </div>
+      <div class="callout trap" style="margin-top:14px"><div class="callout-title">⚠ Not identities</div>(R + S)* ≠ R* + S* (ab ∈ left, not right). (RS)* ≠ R*S*. R*S* ≠ (RS)*.</div>
+    </section>
+
+    <section class="type-section" id="kleene">
+      <div class="type-head"><span class="tnum">⇄</span><h2>RE ⇔ NFA ⇔ DFA (Kleene’s theorem)</h2></div>
+      <p>A language is <b>regular</b> ⇔ some DFA recognises it ⇔ some NFA recognises it ⇔ some regular expression describes it. All the conversions are on this site:</p>
+      <div class="grid grid-3">
+        <a class="card topic" href="enfa.html#t-re"><span class="ico">RE→ε</span><h3>RE → ε-NFA</h3><p>Sipser’s construction: union, concatenation, star with ε-edges.</p></a>
+        <a class="card topic" href="conversion.html"><span class="ico">⇒</span><h3>NFA → DFA</h3><p>Subset construction, one cell at a time.</p></a>
+        <a class="card topic" href="#t-dfa"><span class="ico">DFA→RE</span><h3>DFA → RE</h3><p>Equations with Arden’s rule, or state elimination (type 7 below).</p></a>
+      </div>
+    </section>
+
+    <section class="type-section" id="playground">
+      <div class="type-head"><span class="tnum">⚙</span><h2>RE playground</h2></div>
+      <p>Type any RE in exam notation (+ union, * star, ⁺ or ^+ one-or-more, ε). You see the shortest strings it matches and can test strings or view it as an ε-NFA.</p>
+      <div class="card widget">
+        <div class="widget-row">
+          <input type="text" id="pg-re" value="(a + ba)*(ε + b)" style="flex:1 1 260px">
+          <label>Σ = <input type="text" id="pg-sigma" placeholder="auto" style="width:90px"></label>
+          <button class="btn primary" id="pg-go" type="button">Go ▶</button>
+        </div>
+        <div id="pg-out"></div>
+      </div>
+    </section>
+
+    <div id="types"></div>
+
+    <section class="type-section">
+      <div class="type-head"><span class="tnum">✍</span><h2>Writing the answer in the exam</h2></div>
+      <div class="card pad"><ol style="margin:0">
+        <li>State Σ, and define any shorthand (Σ = a + b, D = 0 + 1 + … + 9).</li>
+        <li>Write 2–3 strings that must be in L, including the <b>shortest</b> one (ε? a single symbol?), and 1–2 that must not be.</li>
+        <li>Build the RE from the building blocks, joining cases with +.</li>
+        <li>Check each of your strings against the RE before moving on. That catches the classic missing “b +” or “ε +” term.</li>
+      </ol></div>
+    </section>
+  </main>
+</div>
+</div>
+<footer id="foot"></footer>
+<script src="assets/js/common.js"></script>
+<script src="assets/vendor/viz-global.js"></script>
+<script src="assets/js/nfa-engine.js"></script>
+<script src="assets/js/nfa-build.js"></script>
+<script src="assets/js/regex.js"></script>
+<script src="assets/js/dfa-viz.js"></script>
+<script src="assets/js/nfa-viz.js"></script>
+<script src="assets/data/topic-re.js"></script>
+<script src="assets/js/regex-page.js"></script>
+</body>
+</html>

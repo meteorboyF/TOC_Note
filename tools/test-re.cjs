@@ -1,0 +1,50 @@
+// Verifies every regular-expression answer on regex.html.   node tools/test-re.cjs
+const fs = require('fs');
+const RE = require('../assets/js/regex.js');
+const B = require('../assets/js/nfa-build.js');
+const NFA = require('../assets/js/nfa-engine.js');
+global.window = {};
+eval(fs.readFileSync(__dirname + '/../assets/data/topic-re.js', 'utf8'));
+const T = window.RE_TOPIC, keys = new Set(T.types.map(t => t.key));
+let bad = 0, n = 0;
+for (const [id, q] of Object.entries(T.questions)) {
+  n++;
+  if (!keys.has(q.type)) { console.log('✗', id, 'unknown type'); bad++; }
+  const rx = q.js ? new RegExp('^(?:' + q.js + ')$') : RE.compile(q.re);
+  const test = w => rx.test(w);
+  const sigma = [...q.sigma];
+  if (!q.js) {
+    const syms = RE.symbols(q.re).filter(c => !sigma.includes(c));
+    if (syms.length) { console.log('✗', id, 'RE uses symbols outside Σ:', syms); bad++; }
+    // the ε-NFA built from the RE must agree too (it is shown on the page)
+    const nfa = B.re(RE.toBuilder(q.re));
+    const d = RE.diff(test, w => NFA.run(nfa, w).accepted, sigma, Math.min(7, RE.bound(sigma.length, 20000)));
+    if (d) { console.log('✗', id, 'ε-NFA disagrees with RE on', JSON.stringify(d.w)); bad++; }
+  }
+  if (q.pred) {
+    if (q.js) {
+      // big alphabets: targeted strings + random strings of the right lengths
+      const tries = [...(q.gen || [])];
+      for (let i = 0; i < 20000; i++) {
+        const src = q.gen[i % q.gen.length]; let w = '';
+        for (const c of src) w += Math.random() < 0.3 ? sigma[Math.floor(Math.random() * sigma.length)] : c;
+        tries.push(w);
+      }
+      const f = tries.find(w => test(w) !== q.pred(w));
+      if (f !== undefined) { console.log('✗', id, 'disagrees on', f); bad++; }
+    } else {
+      const d = RE.diff(test, q.pred, sigma);
+      if (d) { console.log(`✗ ${id}: RE ${d.a ? 'accepts' : 'rejects'} "${d.w}" but the language ${d.b ? 'contains' : 'does not contain'} it`); bad++; }
+    }
+  }
+  for (const g of ['acc', 'rej']) for (const w of (q.given?.[g] || []))
+    if (test(w) !== (g === 'acc')) { console.log('✗', id, 'paper sample', w); bad++; }
+  for (const [w, exp] of q.checks || []) if (test(w) !== exp) { console.log('✗', id, 'membership answer wrong for', w); bad++; }
+  if (q.dfa) {
+    const run = w => { let s = q.dfa.states[0]; for (const c of w) s = q.dfa.delta[s][c]; return q.dfa.accept.includes(s); };
+    const d = RE.diff(test, run, sigma);
+    if (d) { console.log('✗', id, 'RE ≠ DFA on', d.w); bad++; }
+  }
+}
+console.log(bad ? `${bad} problem(s)` : `all ${n} RE answers verified`);
+process.exit(bad ? 1 : 0);

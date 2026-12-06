@@ -288,3 +288,4 @@ footer.foot { border-top: 1px solid var(--line); color: var(--muted); font-size:
 table.tt.hat td { text-align: left; }
 table.tt tr.cur td { background: var(--cur-fill); }
 select.btn { font-family: var(--sans); }
+code.re-big { font-size: 1.02rem; padding: 4px 10px; display: inline-block; line-height: 1.6; word-break: break-word; }

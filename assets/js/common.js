@@ -8,6 +8,7 @@
     ['enfa.html', 'ε-NFA'],
     ['tree.html', 'NFA Tree'],
     ['conversion.html', 'Conversion'],
+    ['regex.html', 'Regex'],
     ['papers.html', 'Past Papers'],
   ];
   const here = location.pathname.split('/').pop() || 'index.html';
