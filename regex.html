@@ -21,6 +21,7 @@
     <a href="#algebra"><span class="num">=</span><span>Identities</span></a>
     <a href="#kleene"><span class="num">⇄</span><span>RE ⇔ automata</span></a>
     <a href="#playground"><span class="num">⚙</span><span>RE playground</span></a>
+    <a href="#note"><span class="num">📝</span><span>About your class note</span></a>
     <div id="side-types"></div>
     <h4 style="margin-top:16px">Tools</h4>
     <input type="text" id="q-search" placeholder="filter: “2024”, “aa”…" style="width:100%;font-family:var(--sans)">
@@ -35,7 +36,22 @@
 
     <section class="type-section" id="basics">
       <div class="type-head"><span class="tnum">★</span><h2>Basics</h2></div>
-      <p>A <b>regular expression</b> (RE) is a short formula that describes a language. Formally (Sipser, Def. 1.52), R is a regular expression if R is</p>
+      <p>A <b>regular expression</b> (RE) uses the <b>regular operations</b> (union, concatenation, star) to build up an expression that describes a language.</p>
+      <div class="two-col" style="margin-bottom:14px">
+        <div class="card pad">
+          <h3>Where REs are used</h3>
+          <ol style="margin:0">
+            <li><b>Text search</b> for a pattern (grep, find in an editor, form validation).</li>
+            <li><b>Token detection</b> in a compiler: constants, variables, numbers, keywords.</li>
+            <li><b>Generating the lexical analyser</b> of a compiler (tools like lex / flex turn REs into DFAs).</li>
+          </ol>
+        </div>
+        <div class="card pad">
+          <h3>Notation</h3>
+          <p style="margin:0"><b>Union</b>: R₁ ∪ R₂, also written R₁ + R₂ or R₁ | R₂ (all three mean the same).<br><b>Concatenation</b>: R₁ ∘ R₂, usually just written R₁R₂.<br><b>Star</b>: R*. <b>Plus</b>: R⁺ = RR*.<br>Σ = “any single symbol”, so Σ* = all strings.</p>
+        </div>
+      </div>
+      <p><b>Formal definition</b> (Sipser, Def. 1.52). R is a regular expression if R is</p>
       <div class="two-col">
         <div class="card pad">
           <ol style="margin:0">
@@ -43,9 +59,10 @@
             <li><b>ε</b>, meaning {ε} (only the empty string);</li>
             <li><b>∅</b>, meaning the empty language (no strings at all);</li>
             <li><b>(R₁ + R₂)</b> (also written R₁ ∪ R₂): union;</li>
-            <li><b>(R₁R₂)</b>: concatenation;</li>
+            <li><b>(R₁ ∘ R₂)</b>: concatenation;</li>
             <li><b>(R₁*)</b>: star, zero or more copies.</li>
           </ol>
+          <p class="small muted" style="margin:8px 0 0">Items 1–3 are the <b>base cases</b> (a and ε are single strings, ∅ is empty). Items 4–6 build bigger REs from smaller ones R₁, R₂.</p>
         </div>
         <div class="card pad">
           <h3>Operators at a glance</h3>
@@ -62,7 +79,7 @@
         </div>
       </div>
       <div class="type-grid" style="margin-top:14px">
-        <div class="callout tip"><div class="callout-title">📐 Precedence</div><b>* (and ⁺) first, then concatenation, then +.</b><br>ab* + c = (a(b*)) + c. Use brackets whenever in doubt: (ab)* ≠ ab*.</div>
+        <div class="callout tip"><div class="callout-title">📐 Precedence</div><b>1. Star (*)  2. Concatenation (∘)  3. Union (∪)</b>.<br>ab* + c = (a(b*)) + c. To <b>break</b> the precedence you must use parentheses: (ab)* ≠ ab*, (a + b)c ≠ a + bc.</div>
         <div class="callout trap"><div class="callout-title">⚠ ε vs ∅</div><b>ε</b> is a string (length 0); <b>∅</b> is a language with no strings.<br>Rε = R, but R∅ = ∅. ∅* = {ε}. In the exam, ε usually appears as an option: (ε + a) = “a or nothing”.</div>
       </div>
       <div class="callout"><div class="callout-title">Σ shorthand</div>We write <b>Σ</b> for “any one symbol” (a + b, or a + b + c, …), so Σ* is “any string” and ΣΣ is “any two symbols”. Always say what Σ is in your answer.</div>
@@ -114,7 +131,7 @@
       <div class="type-head"><span class="tnum">⇄</span><h2>RE ⇔ NFA ⇔ DFA (Kleene’s theorem)</h2></div>
       <p>A language is <b>regular</b> ⇔ some DFA recognises it ⇔ some NFA recognises it ⇔ some regular expression describes it. All the conversions are on this site:</p>
       <div class="grid grid-3">
-        <a class="card topic" href="enfa.html#t-re"><span class="ico">RE→ε</span><h3>RE → ε-NFA</h3><p>Sipser’s construction: union, concatenation, star with ε-edges.</p></a>
+        <a class="card topic" href="enfa.html#t-re"><span class="ico">RE→ε</span><h3>RE → ε-NFA</h3><p>Sipser’s construction: union, concatenation, star with ε-edges. Includes the class-note examples ba* + ε, a⁺ ∪ (ab)⁺, (a ∪ b)*aba and (ab ∪ a)*.</p></a>
         <a class="card topic" href="conversion.html"><span class="ico">⇒</span><h3>NFA → DFA</h3><p>Subset construction, one cell at a time.</p></a>
         <a class="card topic" href="#t-dfa"><span class="ico">DFA→RE</span><h3>DFA → RE</h3><p>Equations with Arden’s rule, or state elimination (type 7 below).</p></a>
       </div>
@@ -131,6 +148,16 @@
         </div>
         <div id="pg-out"></div>
       </div>
+    </section>
+
+    <section class="type-section" id="note">
+      <div class="type-head"><span class="tnum">📝</span><h2>Your class note, covered</h2></div>
+      <p>Every example in <i>Regular Expressions Notes.pdf</i> appears below, in the type it belongs to, under <b>“📝 From your class note”</b>. Each card has the verified answer. When the note’s own answer is written differently, the card compares the two by machine:</p>
+      <ul>
+        <li><span class="pill ok">note’s answer ✓</span>: the note’s version describes the same language. Both are fine.</li>
+        <li><span class="pill no">note has a mistake</span>: the card shows the exact strings the note’s version gets wrong (for example “1Σ*1” misses the string “1”).</li>
+      </ul>
+      <p class="small muted">The note’s ε-NFA drawings (pages 8–9) are on the <a href="enfa.html#t-re">ε-NFA page</a>, type 4.</p>
     </section>
 
     <div id="types"></div>

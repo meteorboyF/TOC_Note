@@ -6,6 +6,7 @@
   const isPast = q => /\d{4}/.test(q.src);
   const qs = Object.entries(T.questions).map(([id, q]) => ({ id, kind: 'write', ...q }));
   const tester = q => {
+    if (q.kind === 'equal') { const rx = RE.compile(q.left); return w => rx.test(w); }
     const rx = q.js ? new RegExp('^(?:' + q.js + ')$') : RE.compile(q.re);
     return w => rx.test(w);
   };
@@ -55,11 +56,33 @@
     });
   }
 
+  // strings where the note's version and the verified answer disagree (shortest first)
+  const diffCache = {};
+  function noteDiffs(q) {
+    if (diffCache[q.id]) return diffCache[q.id];
+    const nx = RE.compile(q.noteRe), test = tester(q), out = [];
+    for (const w of RE.strings([...q.sigma], RE.bound(q.sigma.length, 60000))) {
+      if (nx.test(w) !== test(w)) { out.push({ w, note: nx.test(w) }); if (out.length >= 4) break; }
+    }
+    return (diffCache[q.id] = out);
+  }
+  function noteBox(q) {
+    if (!q.noteRe) return '';
+    const d = noteDiffs(q);
+    const head = `<div class="callout ${d.length ? 'trap' : 'good'}" style="margin-top:12px"><div class="callout-title">📝 Your class note writes</div><code class="re-big">${esc(q.noteRe)}</code>`;
+    const body = !d.length
+      ? '<p style="margin:6px 0 0">✓ Same language as the answer above (machine-checked). Both are correct.</p>'
+      : `<p style="margin:6px 0 0">✗ Not the same language. ${d.map(x => `“<b class="mono">${esc(show(x.w))}</b>” ${x.note ? 'is matched by the note but is <b>not</b> in L' : 'is in L but the note <b>misses</b> it'}`).join('; ')}.</p>`;
+    return head + body + (q.noteText ? `<p class="small" style="margin:6px 0 0">${esc(q.noteText)}</p>` : '') + '</div>';
+  }
+
   // ---------- cards ----------
   function card(q) {
     const pills = [
-      q.worked ? '<span class="pill accent">Worked example</span>' : '',
-      `<span class="pill ${isPast(q) ? 'warn' : ''}">${esc(q.src)}</span>`,
+      q.src === 'Class note' ? '<span class="pill accent">📝 Class note</span>' : '',
+      isPast(q) ? `<span class="pill warn">${esc(q.src)}</span>` : '',
+      q.noteRe ? (noteDiffs(q).length ? '<span class="pill no">note has a mistake</span>' : '<span class="pill ok">note’s answer ✓</span>') : '',
+      q.kind === 'equal' ? '<span class="pill">identity</span>' : '',
       q.kind === 'member' ? '<span class="pill">does it match?</span>' : q.kind === 'describe' ? '<span class="pill">describe the language</span>' : '',
     ].join('');
     return `<details class="q" id="q-${q.id}" data-id="${q.id}" ${q.worked ? 'open' : ''}>
@@ -75,7 +98,12 @@
     const h = [];
     if (q.note) h.push(`<div class="callout" style="margin-top:16px"><div class="callout-title">ⓘ Reading the question</div>${esc(q.note)}</div>`);
 
-    if (q.kind === 'member') {
+    if (q.kind === 'equal') {
+      const L = RE.compile(q.left), R = RE.compile(q.right), d = RE.diff(w => L.test(w), w => R.test(w), sigma);
+      h.push(`<div class="callout good" style="margin-top:16px"><div class="callout-title">✍ Answer</div><code class="re-big">${esc(q.left)} = ${esc(q.right)}</code></div>`);
+      h.push(`<h4>Why</h4><p>${esc(q.idea)}</p><p class="small muted">${d ? '✗ differs on ' + esc(show(d.w)) : '✓ Machine-checked: both sides describe exactly the same strings (every string up to length ' + RE.bound(sigma.length) + ').'}</p>`);
+      h.push(`<h4>Shortest strings in the language</h4><p>${chips(RE.members(test, sigma, 14), 'ok')}</p><div class="tb"></div>`);
+    } else if (q.kind === 'member') {
       h.push(`<h4>The expression</h4><p><code class="re-big">${esc(q.re)}</code></p><h4>Answers</h4><table class="t"><tbody>` +
         q.checks.map(([w, ok, why]) => `<tr><td class="mono" style="width:130px">${esc(w)}</td><td style="width:120px"><span class="pill ${ok ? 'ok' : 'no'}">${ok ? 'matches' : 'does not match'}</span></td><td>${esc(why)}</td></tr>`).join('') + '</tbody></table>');
       h.push(`<h4>Shortest strings that match</h4><p>${chips(RE.members(test, sigma, 14), 'ok')}</p><div class="tb"></div><div class="nb"></div>`);
@@ -94,6 +122,7 @@
     } else {
       h.push(`<div class="callout good" style="margin-top:16px"><div class="callout-title">✍ Answer</div><code class="re-big">${esc(q.re)}</code></div>`);
       if (q.idea) h.push(`<h4>Why</h4><p>${esc(q.idea)}</p>`);
+      h.push(noteBox(q));
       if (q.trap) h.push(`<div class="callout trap"><div class="callout-title">⚠ Watch out</div>${esc(q.trap)}</div>`);
       const yes = RE.members(test, sigma, 10), no = RE.members(w => !test(w), sigma, 8);
       h.push(`<div class="sample-rows"><div class="chips"><span class="lbl">In L</span>${chips(yes, 'ok')}</div><div class="chips"><span class="lbl">Not in L</span>${chips(no, 'no')}</div></div>`);
@@ -125,8 +154,8 @@
         <div class="callout tip recipe"><div class="callout-title">🧭 Recipe</div><ol>${t.recipe.map(r => `<li>${r}</li>`).join('')}</ol></div>
         <div class="callout trap"><div class="callout-title">💡 Tricks & traps</div><ul>${t.tricks.map(r => `<li>${r}</li>`).join('')}</ul></div>
       </div>
-      <div class="qlist-title">Past mid questions of this type (${byType[t.key].length})</div>
-      ${byType[t.key].map(card).join('')}
+      ${byType[t.key].some(q => !isPast(q)) ? `<div class="qlist-title">📝 From your class note (${byType[t.key].filter(q => !isPast(q)).length})</div>` + byType[t.key].filter(q => !isPast(q)).map(card).join('') : ''}
+      ${byType[t.key].some(isPast) ? `<div class="qlist-title">Past mid questions of this type (${byType[t.key].filter(isPast).length})</div>` + byType[t.key].filter(isPast).map(card).join('') : ''}
       ${t.key === 'read' ? '<p class="small muted">RE → ε-NFA questions (Fall 2018 Q3(a), Spring 2019 Q3(a), Summer 2019 Q3(b), Fall 2023 Q5(a)) are solved on the <a href="enfa.html#t-re">ε-NFA page</a>.</p>' : ''}
     </section>`).join('');
   main.querySelectorAll('details.q').forEach(el => {

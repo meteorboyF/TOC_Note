@@ -7,9 +7,16 @@ global.window = {};
 eval(fs.readFileSync(__dirname + '/../assets/data/topic-re.js', 'utf8'));
 const T = window.RE_TOPIC, keys = new Set(T.types.map(t => t.key));
 let bad = 0, n = 0;
+const notes = [];
 for (const [id, q] of Object.entries(T.questions)) {
   n++;
   if (!keys.has(q.type)) { console.log('✗', id, 'unknown type'); bad++; }
+  if (q.kind === 'equal') {
+    const L = RE.compile(q.left), R = RE.compile(q.right);
+    const d = RE.diff(w => L.test(w), w => R.test(w), [...q.sigma]);
+    if (d) { console.log('✗', id, 'identity fails on', JSON.stringify(d.w)); bad++; }
+    continue;
+  }
   const rx = q.js ? new RegExp('^(?:' + q.js + ')$') : RE.compile(q.re);
   const test = w => rx.test(w);
   const sigma = [...q.sigma];
@@ -40,11 +47,17 @@ for (const [id, q] of Object.entries(T.questions)) {
   for (const g of ['acc', 'rej']) for (const w of (q.given?.[g] || []))
     if (test(w) !== (g === 'acc')) { console.log('✗', id, 'paper sample', w); bad++; }
   for (const [w, exp] of q.checks || []) if (test(w) !== exp) { console.log('✗', id, 'membership answer wrong for', w); bad++; }
+  if (q.noteRe) {
+    const nx = RE.compile(q.noteRe);
+    const d = RE.diff(w => nx.test(w), test, sigma);
+    notes.push(`${id.padEnd(10)} note ${d ? `differs on "${d.w}" (note ${d.a ? 'matches' : 'misses'} it)` : 'is equivalent ✓'}`);
+  }
   if (q.dfa) {
     const run = w => { let s = q.dfa.states[0]; for (const c of w) s = q.dfa.delta[s][c]; return q.dfa.accept.includes(s); };
     const d = RE.diff(test, run, sigma);
     if (d) { console.log('✗', id, 'RE ≠ DFA on', d.w); bad++; }
   }
 }
+notes.forEach(x => console.log('  ' + x));
 console.log(bad ? `${bad} problem(s)` : `all ${n} RE answers verified`);
 process.exit(bad ? 1 : 0);

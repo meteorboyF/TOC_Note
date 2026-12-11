@@ -10,7 +10,7 @@ Interactive study notes for the UIU CSE 2233 mid-term, built from 21 past papers
 - **ε-NFA & ε-closure** — ε-closure types, designing with ε, regular expression → ε-NFA (Sipser’s construction).
 - **NFA Tree** — 4 tree types (guessing NFAs, cyclic NFAs, ε-NFA trees, δ̂ / input process) with every past tree question.
 - **Conversion** — NFA / ε-NFA → DFA (diagram or table given), every past conversion filled one cell at a time, plus a playground.
-- **Regular Expressions** — basics, building blocks, identities, RE ⇔ automata, a playground, and 7 categories with every past RE question (52), each answer machine-checked, plus a “check your own answer” box that finds counterexamples.
+- **Regular Expressions** — basics (incl. everything in the class note: uses, notation, precedence, formal definition), building blocks, identities, RE ⇔ automata, a playground, and 7 categories with every class-note example (37, each compared with the note’s own answer) and every past RE question (52), each answer machine-checked, plus a “check your own answer” box that finds counterexamples.
 - **Past Papers** — every paper question by question, tagged by topic and linked to its solution.
 
 Every topic of the mid is covered, and every question of all 21 past papers links to its solution.

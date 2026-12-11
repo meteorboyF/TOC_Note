@@ -99,6 +99,12 @@
 
       'w-re': { type: 're', worked: true, src: 'Worked example', re: '(a|b)*abb', show: '(a + b)*abb',
         q: 'Build the ε-NFA for (a + b)*abb.' },
+      'n-re-eps': { type: 're', src: 'Class note', re: 'ε', show: 'ε', q: 'Base case from the class note: the ε-NFA for ε (a single start state that is also accepting).' },
+      'n-re-astar': { type: 're', src: 'Class note', re: 'a*', show: 'a*', q: 'Class note: the ε-NFA for a* (new accepting start state, ε into the a-machine, ε back from its accept state).' },
+      'n-re-ba': { type: 're', src: 'Class note', re: 'ba*|ε', show: 'ba* + ε', q: 'Class note: build the ε-NFA for ba* + ε.' },
+      'n-re-aplus': { type: 're', src: 'Class note', re: 'a⁺|(ab)⁺', show: 'a⁺ ∪ (ab)⁺ = aa* ∪ (ab)(ab)*', q: 'Class note: build the ε-NFA for a⁺ ∪ (ab)⁺.' },
+      'n-re-aba': { type: 're', src: 'Class note', re: '(a|b)*aba', show: '(a ∪ b)*aba', q: 'Class note: build the ε-NFA for (a ∪ b)*aba.' },
+      'n-re-abua': { type: 're', src: 'Class note', re: '(ab|a)*', show: '(ab ∪ a)*', q: 'Class note: build the ε-NFA for (ab ∪ a)*.' },
       '182-2a': { type: 're', src: 'Summer 2018 · Q2(a)', re: '0(010)*', show: '0(010)*',
         q: 'Construct an NFA M = (Q, Σ, δ, q₀, F) which recognises the language of the regular expression 0(010)*.' },
       '183-3a': { type: 're', src: 'Fall 2018 · Q3(a)', re: '(ba*|b⁺|ε)*', show: '(ba* + b⁺ + ε)*',
