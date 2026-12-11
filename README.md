@@ -36,6 +36,8 @@ node tools/test-topics.cjs   # every machine on the topic pages accepts exactly 
 node tools/test-re.cjs       # every regular-expression answer describes exactly its language
 ```
 
+**Mirror versions.** Every question on the DFA, NFA and Regex pages is followed by its mirror (contains ↔ does not contain, at least ↔ at most, even ↔ odd, AND ↔ OR, starts ↔ ends, same ↔ different), solved and verified the same way. DFA mirrors live in `tools/mirrors.mjs` (built into minimal DFAs by `build.mjs`); NFA and RE mirrors are the `mirrors` objects at the end of `assets/data/topic-nfa.js` and `assets/data/topic-re.js`, checked by the test scripts above.
+
 Diagrams are laid out in the browser by Graphviz ([viz-js](https://github.com/mdaines/viz-js), vendored in `assets/vendor/`).
 
 To preview locally: `python3 -m http.server` in this folder, then open http://localhost:8000.

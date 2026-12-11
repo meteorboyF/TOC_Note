@@ -11,7 +11,13 @@ function strings(sigma, L) {
   for (let i = 0; i < L; i++) { layer = layer.flatMap(w => sigma.map(a => w + a)); out = out.concat(layer); }
   return out;
 }
+function relabel(n, map) {
+  const t = {};
+  for (const s of n.states) { t[s] = {}; for (const [a, l] of Object.entries(n.trans[s] || {})) t[s][map[a] || a] = l.slice(); }
+  return { ...n, sigma: n.sigma.slice(), trans: t, labels: {} };
+}
 function machine(spec) {
+  if (spec.swap) return relabel(machine(spec.orig), spec.swap);
   if (spec.ref) { const r = Q.find(x => x.id === spec.ref); return NFA.parse(M[r.nfa] || r.nfa); }
   if (spec.build) return B.sce({ sigma: spec.sigma, ...spec.build });
   if (spec.re) return B.re(spec.re);
@@ -39,5 +45,32 @@ for (const f of ['topic-nfa.js', 'topic-enfa.js', 'topic-tree.js', 'topic-conv.j
     }
   }
 }
+// mirror versions on the NFA page
+let nm = 0;
+{
+  const T = load('topic-nfa.js').TOPIC;
+  for (const [id, list] of Object.entries(T.mirrors || {})) {
+    const o = T.questions[id];
+    if (!o) { console.log('✗ mirror for unknown', id); bad++; continue; }
+    list.forEach((m, k) => {
+      nm++;
+      if (m.see) { if (!T.questions[m.see] || T.questions[m.see].type !== o.type) { console.log('✗', id, 'bad see', m.see); bad++; } return; }
+      if (m.ideaOnly) return;
+      const spec = { ...m, sigma: o.sigma, orig: o };
+      let n;
+      try { n = machine(spec); } catch (e) { console.log('✗ mirror', id, e.message); bad++; return; }
+      const L = Math.min(12, Math.floor(Math.log(300000) / Math.log(Math.max(2, n.sigma.length))));
+      const ws = strings(n.sigma, L);
+      const f = ws.find(w => NFA.run(n, w).accepted !== m.pred(w));
+      if (f !== undefined) { console.log(`✗ ${id} mirror ${k}: NFA ${NFA.run(n, f).accepted ? 'accepts' : 'rejects'} "${f}" — ${m.q}`); bad++; }
+      if (o.sigma && n.sigma.slice().sort().join('') !== [...o.sigma].sort().join('')) { console.log('✗', id, 'mirror sigma', n.sigma.join('')); bad++; }
+      if (o.pred && ws.every(w => m.pred(w) === o.pred(w))) { console.log('✗', id, 'mirror equals original'); bad++; }
+      if (!ws.some(w => m.pred(w))) { console.log('✗', id, 'mirror language empty'); bad++; }
+    });
+  }
+  const missing = Object.entries(T.questions).filter(([id, q]) => !q.ideaOnly && !(T.mirrors || {})[id] && !Object.values(T.mirrors || {}).some(l => l.some(m => m.see === id)));
+  if (missing.length) { console.log('✗ NFA questions without a mirror:', missing.map(x => x[0]).join(', ')); bad++; }
+}
+console.log(`${nm} NFA mirrors checked`);
 console.log(bad ? `${bad} problem(s) in ${total} machines` : `all ${total} machines verified`);
 process.exit(bad ? 1 : 0);

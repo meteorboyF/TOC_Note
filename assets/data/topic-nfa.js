@@ -400,3 +400,133 @@
     },
   };
 })();
+
+// ---------- Mirror versions (shown right under the original, verified by tools/test-topics.cjs) ----------
+// { rel, q, pred, idea, build | nfa | swap } — `swap` relabels the original machine's symbols.
+// { rel, see } pairs two questions that are already on the page.
+(function () {
+  const ends = (w, xs) => xs.some(x => w.endsWith(x));
+  const starts = (w, xs) => xs.some(x => w.startsWith(x));
+  const has = (w, xs) => xs.some(x => w.includes(x));
+  const sce = (S, C, E) => w => (!S.length || starts(w, S)) && (!C.length || has(w, C)) && (!E.length || ends(w, E));
+  const cnt = (w, c) => w.split(c).length - 1;
+  const SE = 'starts ↔ ends', ANDOR = 'AND ↔ OR', PAR = 'even ↔ odd', SD = 'same ↔ different', SWAP = 'swap the symbols',
+    LEAST = 'at least ↔ at most', CONT = 'contains ↔ does not contain';
+  const swapWord = 'Swap the start and end words. The chain is built the same way (start chain → Σ-loop → contains chain → Σ-loop → end chain); only the words change, so re-check the overlap shortcuts.';
+  // "starts with W, or ends with W" as an ε-NFA (union of two branches)
+  const startsOrEnds = (sig, w) => {
+    const k = w.length, A = i => 'a' + i, B = i => 'b' + i, S = sig.join(',');
+    const L = [`sigma ${sig.join(' ')}`, 'start q0', `accept ${A(k)} ${B(k)}`, `q0 ε ${A(0)} ${B(0)}`, `${A(k)} ${S} ${A(k)}`, `${B(0)} ${S} ${B(0)}`];
+    for (let i = 0; i < k; i++) { L.push(`${A(i)} ${w[i]} ${A(i + 1)}`); L.push(`${B(i)} ${w[i]} ${B(i + 1)}`); }
+    return L.join('\n');
+  };
+  // one branch per first symbol x: the last symbol must equal x (same) or differ (diff), length ≡ 0 mod m
+  const endsBranch = (sig, rule) => {
+    const L = [`sigma ${sig.join(' ')}`, 'start q0'], acc = [], S = sig.join(',');
+    sig.forEach(x => {
+      const m = rule.mod(x), st = i => `${x}${i}`;   // st(i): length so far ≡ i (mod m), i = 1 … m (m means 0)
+      L.push(`q0 ${x} ${st(1 % m || m)}`);
+      for (let i = 1; i <= m; i++) L.push(`${st(i)} ${S} ${st(i % m + 1)}`);
+      const lastOk = sig.filter(y => rule.same(x) ? y === x : y !== x).join(',');
+      L.push(`${st(m - 1 || m)} ${lastOk} ${x}F`);
+      acc.push(`${x}F`);
+    });
+    L.splice(2, 0, 'accept ' + acc.join(' '));
+    return L.join('\n');
+  };
+
+  window.TOPIC.mirrors = {
+    'n-ends01': [{ rel: SE, q: 'Design an NFA for L = { w | w starts with 01 }.', build: { S: ['01'] }, pred: w => w.startsWith('01'),
+      idea: 'Starts-with needs no guessing: spell 01 from the start state (no loop there!), then a Σ-loop on the last state.' }],
+    '191-2b': [{ rel: PAR, see: '192-2c' }],
+    '183-2b': [{ rel: SE, q: 'NFA which accepts strings having 1 at the 3rd position from the start.', pred: w => w[2] === '1',
+      nfa: 'sigma 0 1\nstart q0\naccept q3\nq0 0,1 q1\nq1 0,1 q2\nq2 1 q3\nq3 0,1 q3',
+      idea: 'From the start no guessing is needed: skip two symbols, read 1, then anything. Compare: “3rd from the end” needs the Σ-loop at the start and no loop at the end.' }],
+    '242-2c': [{ rel: SE, q: 'L = { w | the third symbol from the LEFT is “a” and the second symbol from the left is “b” or “c” }.', pred: w => w.length >= 3 && w[2] === 'a' && 'bc'.includes(w[1]),
+      nfa: 'sigma a b c\nstart q0\naccept q3\nq0 a,b,c q1\nq1 b,c q2\nq2 a q3\nq3 a,b,c q3', idea: 'Read the positions from the left in order: any, (b or c), a, then a Σ-loop.' }],
+    '202-2b': [{ rel: SE, q: 'NFA over {0,1} that starts with 011 or 1101.', build: { S: ['011', '1101'] }, pred: w => starts(w, ['011', '1101']),
+      idea: 'Contains → starts with: remove the Σ-loop from the start state; keep the loop on the accept state.' }],
+
+    'n-sce': [{ rel: SE, q: 'L = { w | w starts with “cac”, contains “bac” and ends with “abb” }.', build: { S: ['cac'], C: ['bac'], E: ['abb'] }, pred: sce(['cac'], ['bac'], ['abb']), idea: swapWord }],
+    '202-2a': [{ rel: SE, q: 'NFA over {a, b, c} that starts with cc and ends with ab.', build: { S: ['cc'], E: ['ab'] }, pred: sce(['cc'], [], ['ab']), idea: swapWord }],
+    '212-3': [{ rel: ANDOR, q: 'NFA for alphabet {0, 1, a} which starts OR ends with 1a0.', nfa: startsOrEnds(['0', '1', 'a'], '1a0'), pred: w => w.startsWith('1a0') || w.endsWith('1a0'),
+      idea: 'AND is one chain (start part → Σ-loop → end part). OR is two separate branches joined by ε from a new start state.' }],
+    '213-2a': [{ rel: SE, q: 'L = starts with “b”, contains “ca” and ends with “a”.', build: { S: ['b'], C: ['ca'], E: ['a'] }, pred: sce(['b'], ['ca'], ['a']), idea: swapWord }],
+    '213-2c': [{ rel: ANDOR, q: 'L = starts with “mxn” OR ends with “mxn”.', nfa: startsOrEnds(['m', 'n', 'x'], 'mxn'), pred: w => w.startsWith('mxn') || w.endsWith('mxn'),
+      idea: 'Two branches from an ε-split: one spells mxn first and then loops; the other loops first and spells mxn last.' }],
+    '222-2a': [{ rel: SE, q: 'L = starts with “b”, contains “bbcb” and ends with “aacd”.', build: { S: ['b'], C: ['bbcb'], E: ['aacd'] }, pred: sce(['b'], ['bbcb'], ['aacd']), idea: swapWord }],
+    '223-2a': [{ rel: SE, q: 'L = starts with “x”, contains “yxz” and ends with “xy”.', build: { S: ['x'], C: ['yxz'], E: ['xy'] }, pred: sce(['x'], ['yxz'], ['xy']), idea: swapWord }],
+    '231-2a': [{ rel: SE, q: 'L = starts with “qr”, contains “rqp”, and ends with “p”.', build: { S: ['qr'], C: ['rqp'], E: ['p'] }, pred: sce(['qr'], ['rqp'], ['p']), idea: swapWord }],
+    '241-2a': [{ rel: SE, q: 'L = { w | w starts with “b” and contains “bca” }.', build: { S: ['b'], C: ['bca'] }, pred: sce(['b'], ['bca'], []),
+      idea: 'Ends → starts: the start state loses its Σ-loop, and the accept state (after bca) gets one.' }],
+    '221-2c': [{ rel: SE, q: 'L = starts with “0”, contains “0” or “x”, and ends with “0x0”.', build: { S: ['0'], C: ['0', 'x'], E: ['0x0'] }, pred: sce(['0'], ['0', 'x'], ['0x0']), idea: swapWord }],
+    '242-2b': [{ rel: SE, q: 'L = { w | w contains “11000” and ends with “0” }.', build: { C: ['11000'], E: ['0'] }, pred: sce([], ['11000'], ['0']),
+      idea: 'Note the overlap: a string that ends right after 11000 already ends with 0.' }],
+
+    '213-2b': [{ rel: SE, q: 'L = starts with “3” and contains “110” or “011” or “122”.', build: { S: ['3'], C: ['110', '011', '122'] }, pred: sce(['3'], ['110', '011', '122'], []), idea: swapWord }],
+    '221-2b': [{ rel: SE, q: 'L = starts with “yz” or “y” and contains “xx” or “yx” or “zz”.', build: { S: ['yz', 'y'], C: ['xx', 'yx', 'zz'] }, pred: sce(['yz', 'y'], ['xx', 'yx', 'zz'], []),
+      idea: '“Starts with yz or y” is the same as “starts with y”, so the yz chain is redundant, but drawing both is still correct.' }],
+    '243-2b': [{ rel: SE, q: 'L = { w | w starts with “yz” or “y” and contains “xx” or “yx” or “zz” }.', build: { S: ['y'], C: ['xx', 'yx', 'zz'] }, pred: sce(['y'], ['xx', 'yx', 'zz'], []),
+      idea: 'Simplify first: anything that starts with yz also starts with y, so one chain “y” is enough.' }],
+    '222-2b': [{ rel: SE, q: 'L = contains “bba” or “abb” or “acc” and ends with “ab” or “bc”.', build: { C: ['bba', 'abb', 'acc'], E: ['ab', 'bc'] }, pred: sce([], ['bba', 'abb', 'acc'], ['ab', 'bc']), idea: swapWord }],
+    '222-2c': [{ rel: SE, q: 'L = starts with “2”, contains “212” or “312”, and ends with “121”.', build: { S: ['2'], C: ['212', '312'], E: ['121'] }, pred: sce(['2'], ['212', '312'], ['121']), idea: swapWord }],
+    '223-2b': [{ rel: SE, q: 'L = starts with “qqr”, contains “pqp” or “qrr”, and ends with “pq” or “qr”.', build: { S: ['qqr'], C: ['pqp', 'qrr'], E: ['pq', 'qr'] }, pred: sce(['qqr'], ['pqp', 'qrr'], ['pq', 'qr']), idea: swapWord }],
+    '223-2c': [{ rel: SE, q: 'L = starts with “1”, contains “112” or “321”, and ends with “211”.', build: { S: ['1'], C: ['112', '321'], E: ['211'] }, pred: sce(['1'], ['112', '321'], ['211']), idea: swapWord }],
+    '231-2b': [{ rel: SE, q: 'L = starts with “101”, contains “210”, and ends with “11” or “21”.', build: { S: ['101'], C: ['210'], E: ['11', '21'] }, pred: sce(['101'], ['210'], ['11', '21']), idea: swapWord }],
+    '231-2c': [{ rel: SE, q: 'L = starts with “zy”, contains “yyz” or “zyx”, and ends with “xyz”.', build: { S: ['zy'], C: ['yyz', 'zyx'], E: ['xyz'] }, pred: sce(['zy'], ['yyz', 'zyx'], ['xyz']), idea: swapWord }],
+    '232-2a': [{ rel: SE, q: 'L = { w | w starts with “ab”, contains “bbc”, and doesn’t end with “a” or “b” }.', build: { S: ['ab'], C: ['bbc'], E: ['c'] }, pred: w => w.startsWith('ab') && w.includes('bbc') && w.endsWith('c'),
+      idea: '“Doesn’t end with a or b” over {a, b, c} = ends with c, just like “doesn’t start with a or b” = starts with c.' }],
+    '232-2b': [{ rel: SE, q: 'L = { w | w starts with “112”, contains “220”, and ends with “10” or “21” }.', build: { S: ['112'], C: ['220'], E: ['10', '21'] }, pred: sce(['112'], ['220'], ['10', '21']), idea: swapWord }],
+    '232-2c': [{ rel: ANDOR, q: 'L = { w | w starts OR ends with either “xzy” or “xy” }.', pred: w => starts(w, ['xzy', 'xy']) || ends(w, ['xzy', 'xy']),
+      nfa: 'sigma x y z\nstart q0\naccept a3 b3\nq0 ε a0 b0\na0 x a1\na1 z a2\na2 y a3\na1 y a3\na3 x,y,z a3\nb0 x,y,z b0\nb0 x b1\nb1 z b2\nb2 y b3\nb1 y b3',
+      idea: 'AND: one chain. OR: an ε-split into a “starts with” branch (loop at the end) and an “ends with” branch (loop at the start).' }],
+    '233-2a': [{ rel: SE, q: 'L = { w | w starts with “b” or “c”, contains “cca”, and ends with “a” or “b” }.', build: { S: ['b', 'c'], C: ['cca'], E: ['a', 'b'] }, pred: sce(['b', 'c'], ['cca'], ['a', 'b']), idea: swapWord }],
+    '233-2c': [{ rel: SE, q: 'L = { w | w starts with “yz” and contains “xyz” or “yzx” or “zxx” }.', build: { S: ['yz'], C: ['xyz', 'yzx', 'zxx'] }, pred: sce(['yz'], ['xyz', 'yzx', 'zxx'], []), idea: swapWord }],
+    '241-2c': [{ rel: SE, q: 'L = { w | w starts with “yz”, contains “xxy” or “yyz” or “zzx”, and ends with “xy” }.', build: { S: ['yz'], C: ['xxy', 'yyz', 'zzx'], E: ['xy'] }, pred: sce(['yz'], ['xxy', 'yyz', 'zzx'], ['xy']), idea: swapWord }],
+    '242-2a': [{ rel: SE, q: 'L = { w | w starts with “31” or “23”, contains “222” or “111” or “333”, and ends with “12” or “32” }.', build: { S: ['31', '23'], C: ['222', '111', '333'], E: ['12', '32'] }, pred: sce(['31', '23'], ['222', '111', '333'], ['12', '32']), idea: swapWord }],
+    '243-2a': [{ rel: SE, q: 'L = { w | w starts with “yx” or “yz”, contains “yzx” or “zyz”, and does not end with “x” }.', build: { S: ['yx', 'yz'], C: ['yzx', 'zyz'], E: ['y', 'z'] }, pred: w => starts(w, ['yx', 'yz']) && has(w, ['yzx', 'zyz']) && !w.endsWith('x'),
+      idea: '“Does not end with x” = ends with y or z: one single-symbol chain per allowed last symbol.' }],
+    '251-2a': [{ rel: SE, q: 'L = { w | w starts with “ac”, contains “bbc”, and does not end with “a” }.', build: { S: ['ac'], C: ['bbc'], E: ['b', 'c'] }, pred: w => w.startsWith('ac') && w.includes('bbc') && !w.endsWith('a'),
+      idea: '“Does not end with a” = ends with b or c.' }],
+    '251-2b': [{ rel: SE, q: 'L = { w | w starts with “zzy”, contains “yzx” or “xyz”, and ends with “yz” or “xz” }.', build: { S: ['zzy'], C: ['yzx', 'xyz'], E: ['yz', 'xz'] }, pred: sce(['zzy'], ['yzx', 'xyz'], ['yz', 'xz']), idea: swapWord }],
+    '252-2c': [{ rel: SE, q: 'L = { w | w starts with bb or bc, contains abc or aab, and ends with ab }.', build: { S: ['bb', 'bc'], C: ['abc', 'aab'], E: ['ab'] }, pred: sce(['bb', 'bc'], ['abc', 'aab'], ['ab']), idea: swapWord }],
+    '253-2a': [{ rel: SE, q: 'L = { w | w starts with “zyy” or “xxy”, contains “yxz” or “xzy”, and ends with “xyx” }.', build: { S: ['zyy', 'xxy'], C: ['yxz', 'xzy'], E: ['xyx'] }, pred: sce(['zyy', 'xxy'], ['yxz', 'xzy'], ['xyx']), idea: swapWord }],
+
+    '182-3a': [{ rel: ANDOR, q: 'NFA that accepts all binary strings which start with 1 AND end with 001.', build: { S: ['1'], E: ['001'] }, pred: w => w.startsWith('1') && w.endsWith('001'),
+      idea: 'OR: two branches joined by ε. AND: one chain, start part → Σ-loop → end part. Check the overlap “1001”.' }],
+    '182-3c': [{ rel: SWAP, q: 'NFA for { w | w contains at least two 1s or exactly two 0s }.', swap: { 0: '1', 1: '0' }, pred: w => cnt(w, '1') >= 2 || cnt(w, '0') === 2,
+      idea: 'The same machine with every 0-edge and 1-edge exchanged.' }],
+    '192-2b': [{ rel: ANDOR, q: 'NFA for alphabet {a, b, c} which starts with abc AND ends with bb.', build: { S: ['abc'], E: ['bb'] }, pred: w => w.startsWith('abc') && w.endsWith('bb'),
+      idea: 'One chain instead of an ε-split: abc → Σ-loop → bb.' }],
+    '261-2a': [{ rel: 'swap the two tests', q: 'L = { w | w starts with “a” and the last letter is “b”, or w starts with “c” and the second-last letter is “c” }.',
+      pred: w => (w[0] === 'a' && w.length >= 2 && w.endsWith('b')) || (w[0] === 'c' && w.length >= 2 && w[w.length - 2] === 'c'),
+      nfa: 'sigma a b c\nstart q0\naccept q2 q5\nq0 a q1\nq1 a,b,c q1\nq1 b q2\nq0 c q3 q4\nq3 a,b,c q3\nq3 c q4\nq4 a,b,c q5',
+      idea: 'Careful in the c-branch: the first c can itself be the second-last letter (“ca”), so the start state also jumps straight to q4.' }],
+
+    '221-2a': [{ rel: SD, see: '233-2b' }],
+    '241-2b': [{ rel: SD, q: 'L = { w | w starts and ends with the same symbol, and the length is a multiple of 2 }.', nfa: endsBranch(['0', '1'], { mod: () => 2, same: () => true }),
+      pred: w => w.length >= 2 && w.length % 2 === 0 && w[0] === w[w.length - 1], idea: 'Same branches and parity loop; the final edge now reads the first symbol again instead of the other one.' }],
+    '252-2b': [{ rel: SD, q: 'L = { w | w starts and ends with the same symbol, and the length is a multiple of 3 }.', nfa: endsBranch(['a', 'b', 'c'], { mod: () => 3, same: () => true }),
+      pred: w => w.length >= 3 && w.length % 3 === 0 && w[0] === w[w.length - 1] }],
+    '253-2b': [{ rel: 'swap the length rules', q: 'L = { w | w starts and ends with the same symbol; length a multiple of 2 if it starts with x, a multiple of 3 if it starts with y or z }.',
+      nfa: endsBranch(['x', 'y', 'z'], { mod: x => (x === 'x' ? 2 : 3), same: () => true }),
+      pred: w => w.length >= 2 && w[0] === w[w.length - 1] && w.length % (w[0] === 'x' ? 2 : 3) === 0 }],
+
+    '243-2c': [{ rel: SWAP, q: 'L = { w | every 11 in w is followed by at least one 0 }.', swap: { 0: '1', 1: '0' }, pred: w => { for (let i = 0; i + 1 < w.length; i++) if (w[i] === '1' && w[i + 1] === '1' && w[i + 2] !== '0') return false; return true; } }],
+    '252-2a': [{ rel: SWAP, q: 'L = { w | w starts with a and every cc is followed by at least one b }.', swap: { b: 'c', c: 'b' },
+      pred: w => { if (w[0] !== 'a') return false; for (let i = 0; i + 1 < w.length; i++) if (w[i] === 'c' && w[i + 1] === 'c' && w[i + 2] !== 'b') return false; return true; } }],
+    '261-2b': [{ rel: SWAP, q: 'L = { w | the length of w is a multiple of 2 and every 0 is followed by a 1 }.', swap: { 0: '1', 1: '0' },
+      pred: w => w.length % 2 === 0 && [...w].every((c, i) => c !== '0' || w[i + 1] === '1') }],
+
+    '192-2a': [{ rel: LEAST, q: 'NFA which accepts strings of length at least 5. Σ = {0, 1, 2}.', pred: w => w.length >= 5,
+      nfa: 'sigma 0 1 2\nstart q0\naccept q5\nq0 0,1,2 q1\nq1 0,1,2 q2\nq2 0,1,2 q3\nq3 0,1,2 q4\nq4 0,1,2 q5\nq5 0,1,2 q5',
+      idea: 'At most 5: chain q0 … q5, all accepting, no loop. At least 5: same chain, only q5 accepts and it loops on Σ.' }],
+    '251-2c': [{ rel: PAR, q: 'L = { aⁱbʲ | i is an even number and j is an odd number }.', pred: w => /^a*b*$/.test(w) && cnt(w, 'a') % 2 === 0 && cnt(w, 'b') % 2 === 1,
+      nfa: 'sigma a b\nstart q0\naccept q2\nq0 a q1\nq1 a q0\nq0 b q2\nq2 b q3\nq3 b q2', idea: 'Zero is even, so the b-phase may start straight from the start state.' }],
+
+    '191-2a': [{ rel: CONT, q: 'NFA which accepts strings that DO contain the substring “main”. Σ = {a, …, z}.', build: { C: ['main'] }, pred: w => w.includes('main'),
+      idea: '“Contains” is the easy NFA: Σ-loop, spell main, Σ-loop. “Does not contain” is hard for an NFA — you cannot just flip accept states of an NFA; build the DFA and flip that instead.' }],
+    '183-2a': [{ rel: ANDOR, q: 'NFA which accepts strings having “web” OR “security” as a substring. Σ = {a, …, z}.', ideaOnly: true,
+      idea: 'Σ-loop on the start state, then two chains leaving it: one spells w-e-b, the other s-e-c-u-r-i-t-y. Both end in an accepting state with a Σ-loop. (AND needed two orders, web…security and security…web; OR needs just the two parallel chains.)' }],
+  };
+})();

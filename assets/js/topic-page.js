@@ -16,8 +16,23 @@
     return q;
   });
 
+  // mirror versions (NFA page): cards of their own, kept right under the original
+  const mirrorCards = [];
+  for (const [id, list] of Object.entries(T.mirrors || {})) {
+    const o = qs.find(x => x.id === id);
+    o.mirrors = list.map((m, k) => m.see ? m : { ...m, id: id + '~m' + k, kind: 'design', type: o.type, sigma: o.sigma, src: 'Mirror', orig: o });
+    o.mirrors.forEach(m => { if (!m.see) mirrorCards.push(m); });
+  }
+  const all = qs.concat(mirrorCards);
+  function relabel(n, map) {
+    const t = {};
+    for (const s of n.states) { t[s] = {}; for (const [a, l] of Object.entries(n.trans[s] || {})) t[s][map[a] || a] = l.slice(); }
+    return { ...n, sigma: n.sigma.slice(), trans: t, labels: {} };
+  }
+
   function machine(q) {
     if (q.ideaOnly) return null;
+    if (q.swap) return relabel(machine(q.orig), q.swap);
     if (q.build) return NFABuild.sce({ sigma: q.sigma, ...q.build });
     if (q.re) return NFABuild.re(q.re);
     return NFA.parse(M[q.nfa] || q.nfa);
@@ -43,7 +58,8 @@
   function pills(q, n) {
     const p = [];
     if (q.worked) p.push('<span class="pill accent">Worked example</span>');
-    p.push(`<span class="pill ${isPast(q) ? 'warn' : ''}">${esc(q.src)}</span>`);
+    if (q.orig) p.push(`<span class="pill mirror">⇄ Mirror · ${esc(q.rel)}</span>`);
+    else p.push(`<span class="pill ${isPast(q) ? 'warn' : ''}">${esc(q.src)}</span>`);
     if (n) p.push(`<span class="pill">${NFA.hasEps(n) ? 'ε-NFA' : 'NFA'} · ${n.states.length} states</span>`);
     if (q.kind === 'tree') for (const s of q.strings) {
       const ok = NFA.run(n, s).accepted;
@@ -58,7 +74,7 @@
 
   function card(q) {
     const n = machine(q);
-    return `<details class="q" id="q-${q.id}" data-id="${q.id}" ${q.worked ? 'open' : ''}>
+    return `<details class="q${q.orig ? ' q-mirror' : ''}" id="q-${q.id}" data-id="${q.id}" ${q.worked ? 'open' : ''}>
       <summary><span class="chev">▶</span><span class="qlang"><span class="meta">${pills(q, n)}</span><span class="small">${esc(q.q)}</span></span></summary>
       <div class="qbody"></div></details>`;
   }
@@ -70,7 +86,8 @@
     const n = machine(q);
     const h = [];
     if (q.note) h.push(`<div class="callout" style="margin-top:16px"><div class="callout-title">ⓘ Reading the question</div>${esc(q.note)}</div>`);
-    if (q.idea) h.push(`<h4>Idea</h4><p>${esc(q.idea)}</p>`);
+    if (q.orig) h.push(`<div class="callout mirror-how" style="margin-top:16px"><div class="callout-title">⇄ Mirror of</div>${esc(q.orig.q)}</div>`);
+    if (q.idea) h.push(`<h4>${q.orig ? 'What changes' : 'Idea'}</h4><p>${esc(q.idea)}</p>`);
     if (!n) { body.innerHTML = h.join('') + '<p class="small muted">Rare story question with a huge alphabet. Learn the idea; the diagram follows directly from it.</p>'; return; }
     const labels = q.labels || n.labels || {};
     const hasLabels = Object.values(labels).some(Boolean);
@@ -140,6 +157,24 @@
   // ---------- page ----------
   const main = document.getElementById('types'), side = document.getElementById('side-types');
   const byType = Object.fromEntries(T.types.map(t => [t.key, qs.filter(q => q.type === t.key)]));
+  const placed = new Set();
+  const link = m => `<div class="mirror-link">⇄ mirror · ${esc(m.rel)}</div>`;
+  qs.forEach(q => (q.mirrors || []).forEach(m => { if (m.see) qs.find(x => x.id === m.see).seeOf = q.id; }));
+  function pair(q) {
+    if (q.seeOf && !placed.has(q.seeOf)) q = qs.find(x => x.id === q.seeOf);
+    if (placed.has(q.id)) return '';
+    placed.add(q.id);
+    const parts = [card(q)];
+    for (const m of q.mirrors || []) {
+      if (!m.see) { parts.push(link(m) + card(m)); continue; }
+      if (placed.has(m.see)) continue;
+      const t = qs.find(x => x.id === m.see);
+      placed.add(t.id);
+      parts.push(link(m) + card(t));
+      for (const m2 of t.mirrors || []) if (!m2.see) parts.push(link(m2) + card(m2));
+    }
+    return q.mirrors ? `<div class="qpair">${parts.join('')}</div>` : parts.join('');
+  }
   side.innerHTML = T.types.map(t => `<a href="#t-${t.key}" data-key="${t.key}"><span class="num">${t.n}</span><span>${esc(t.title)}</span><span class="count">${byType[t.key].filter(isPast).length || ''}</span></a>`).join('');
   main.innerHTML = T.types.map(t => {
     const list = byType[t.key];
@@ -151,13 +186,14 @@
         <div class="callout tip recipe"><div class="callout-title">🧭 Recipe</div><ol>${t.recipe.map(r => `<li>${r}</li>`).join('')}</ol></div>
         <div class="callout trap"><div class="callout-title">💡 Tricks & traps</div><ul>${t.tricks.map(r => `<li>${r}</li>`).join('')}</ul></div>
       </div>
-      ${worked.length ? '<div class="qlist-title">Worked example</div>' + worked.map(card).join('') : ''}
-      ${past.length ? `<div class="qlist-title">Past mid questions of this type (${past.length})</div>` + past.map(card).join('') : ''}
+      ${T.mirrors ? '<div class="small muted" style="margin:6px 0">⇄ Every question below is followed by its <b style="color:var(--mirror)">mirror</b> (starts ↔ ends, AND ↔ OR, same ↔ different, …), solved and verified the same way.</div>' : ''}
+      ${worked.length ? '<div class="qlist-title">Worked example</div>' + worked.map(pair).join('') : ''}
+      ${past.length ? `<div class="qlist-title">Past mid questions of this type (${past.length})</div>` + past.map(pair).join('') : ''}
     </section>`;
   }).join('');
 
   main.querySelectorAll('details.q').forEach(el => {
-    const q = qs.find(x => x.id === el.dataset.id);
+    const q = all.find(x => x.id === el.dataset.id);
     if (el.open) fill(el, q);
     el.addEventListener('toggle', () => { if (el.open) fill(el, q); });
   });
@@ -170,7 +206,7 @@
     if (id.startsWith('find=') && search) {
       search.value = id.slice(5);
       search.dispatchEvent(new Event('input'));
-      main.querySelectorAll('details.q').forEach(d => { if (d.style.display !== 'none' && /\d{4}/.test(qs.find(x => x.id === d.dataset.id).src)) d.open = true; });
+      main.querySelectorAll('details.q').forEach(d => { if (d.style.display !== 'none' && /\d{4}/.test(all.find(x => x.id === d.dataset.id).src)) d.open = true; });
       setTimeout(() => main.scrollIntoView({ block: 'start' }), 60);
       return;
     }
@@ -188,8 +224,8 @@
   search?.addEventListener('input', () => {
     const term = search.value.trim().toLowerCase();
     main.querySelectorAll('details.q').forEach(el => {
-      const q = qs.find(x => x.id === el.dataset.id);
-      el.style.display = !term || (q.q + ' ' + q.src + ' ' + q.id).toLowerCase().includes(term) ? '' : 'none';
+      const q = all.find(x => x.id === el.dataset.id);
+      el.style.display = !term || (q.q + ' ' + q.src + ' ' + q.id + ' ' + (q.rel || '')).toLowerCase().includes(term) ? '' : 'none';
     });
     main.querySelectorAll('.type-section').forEach(sec => {
       sec.style.display = [...sec.querySelectorAll('details.q')].some(d => d.style.display !== 'none') ? '' : 'none';

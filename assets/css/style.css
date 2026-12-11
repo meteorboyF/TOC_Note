@@ -289,3 +289,16 @@ table.tt.hat td { text-align: left; }
 table.tt tr.cur td { background: var(--cur-fill); }
 select.btn { font-family: var(--sans); }
 code.re-big { font-size: 1.02rem; padding: 4px 10px; display: inline-block; line-height: 1.6; word-break: break-word; }
+
+/* ---- question + mirror pairs ---- */
+:root { --mirror: #7048e8; --mirror-soft: #f1ecff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mirror: #b197fc; --mirror-soft: #2a2140; } }
+[data-theme="dark"] { --mirror: #b197fc; --mirror-soft: #2a2140; }
+.qpair { border-left: 3px solid var(--mirror); padding-left: 12px; margin-bottom: 18px; }
+.qpair > details.q:last-child { margin-bottom: 0; }
+.mirror-link { font-size: .78rem; font-weight: 700; color: var(--mirror); margin: -4px 0 6px 6px; }
+.mirror-link .muted { font-weight: 400; }
+details.q.q-mirror { background: color-mix(in srgb, var(--mirror-soft) 45%, var(--surface)); }
+.pill.mirror { background: var(--mirror-soft); color: var(--mirror); }
+.callout.mirror-how { background: var(--mirror-soft); border-color: transparent; }
+.mirror-how .callout-title { color: var(--mirror); }

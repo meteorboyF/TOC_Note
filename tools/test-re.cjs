@@ -58,6 +58,31 @@ for (const [id, q] of Object.entries(T.questions)) {
     if (d) { console.log('✗', id, 'RE ≠ DFA on', d.w); bad++; }
   }
 }
+// mirror versions
+let nm = 0;
+for (const [id, list] of Object.entries(T.mirrors || {})) {
+  const q = T.questions[id];
+  if (!q) { console.log('✗ mirror for unknown', id); bad++; continue; }
+  list.forEach((m, k) => {
+    nm++;
+    if (m.see) { if (!T.questions[m.see] || T.questions[m.see].type !== q.type) { console.log('✗', id, 'mirror see', m.see); bad++; } return; }
+    const sigma = [...q.sigma], rx = RE.compile(m.re), test = w => rx.test(w);
+    const syms = RE.symbols(m.re).filter(c => !sigma.includes(c));
+    if (syms.length) { console.log('✗', id, 'mirror uses', syms); bad++; }
+    const d = RE.diff(test, m.pred, sigma);
+    if (d) { console.log(`✗ ${id} mirror ${k}: RE ${d.a ? 'accepts' : 'rejects'} "${d.w}" (${m.q})`); bad++; }
+    if (!m.noNfa) {
+      const nfa = B.re(RE.toBuilder(m.re));
+      const e = RE.diff(test, w => NFA.run(nfa, w).accepted, sigma, Math.min(7, RE.bound(sigma.length, 20000)));
+      if (e) { console.log('✗', id, 'mirror ε-NFA disagrees on', e.w); bad++; }
+    }
+    if (q.pred && !RE.diff(m.pred, q.pred, sigma)) { console.log('✗', id, 'mirror equals the original'); bad++; }
+  });
+}
+const missing = Object.entries(T.questions).filter(([id, q]) => !['read', 'story', 'dfa'].includes(q.type) && !(T.mirrors || {})[id] &&
+  !Object.values(T.mirrors || {}).some(l => l.some(m => m.see === id)));
+if (missing.length) { console.log('✗ no mirror for', missing.map(x => x[0]).join(', ')); bad++; }
 notes.forEach(x => console.log('  ' + x));
+console.log(`${nm} mirrors checked`);
 console.log(bad ? `${bad} problem(s)` : `all ${n} RE answers verified`);
 process.exit(bad ? 1 : 0);
