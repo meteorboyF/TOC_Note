@@ -6,6 +6,7 @@
     ['dfa.html', 'DFA'],
     ['dfa-short.html', 'DFA Short'],
     ['nfa.html', 'NFA'],
+    ['nfa-short.html', 'NFA Short'],
     ['enfa.html', 'ε-NFA'],
     ['tree.html', 'NFA Tree'],
     ['conversion.html', 'Conversion'],

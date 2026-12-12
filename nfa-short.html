@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFA Short — TOC Notes</title>
+<meta name="description" content="The short NFA page: for every question type, the pattern and one or two big questions that teach everything about that type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header id="top"></header>
+
+<div class="wrap">
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>On this page</h4>
+      <a href="#finder-sec"><span class="num">★</span><span>Which type is it?</span></a>
+      <div id="side-types"></div>
+      <h4 style="margin-top:16px">Tools</h4>
+      <div style="display:flex;gap:6px">
+        <button class="btn" id="open-all" type="button">Expand all</button>
+        <button class="btn" id="close-all" type="button">Collapse</button>
+      </div>
+    </aside>
+
+    <main>
+      <h1>NFA Short</h1>
+      <p class="lead">The quick version of the <a href="nfa.html">full NFA page</a>. For each of the 8 types you get the <b>pattern</b> (the shape of the NFA and what its states remember) and the <b>1–2 big questions</b> that use everything in that type. The other past questions are listed under each type as practice, with links to their full solutions.</p>
+
+      <section class="type-section" id="finder-sec">
+        <div class="type-head"><span class="tnum">★</span><h2>Which type is it?</h2></div>
+        <div id="finder"></div>
+        <div class="type-grid">
+          <div class="callout tip"><div class="callout-title">🧭 How an NFA is easier than a DFA</div>
+            <ul>
+              <li><b>Guess</b> instead of tracking: a Σ-loop, then a chain. Wrong guesses just die.</li>
+              <li><b>No dead state</b> needed: a missing edge means that branch dies.</li>
+              <li><b>No box method</b>: chains never need back-edges.</li>
+              <li><b>OR is free</b>: two machines joined by ε from a new start state.</li>
+            </ul>
+          </div>
+          <div class="callout trap"><div class="callout-title">⚠ Where marks are lost</div>
+            <ul>
+              <li>A loop on the final state of an <b>ends with</b> chain (then it accepts strings that keep going).</li>
+              <li>A loop on the start state when the string must <b>start with</b> something.</li>
+              <li>Missing overlap shortcuts, so the shortest string is rejected.</li>
+              <li>Flipping accept states of an NFA for “does not contain”. That only works on a DFA.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div id="types"></div>
+    </main>
+  </div>
+</div>
+
+<footer id="foot"></footer>
+<script src="assets/js/common.js"></script>
+<script src="assets/vendor/viz-global.js"></script>
+<script src="assets/js/nfa-engine.js"></script>
+<script src="assets/js/nfa-build.js"></script>
+<script src="assets/js/dfa-viz.js"></script>
+<script src="assets/js/nfa-viz.js"></script>
+<script src="assets/data/nfa-data.js"></script>
+<script src="assets/data/topic-nfa.js"></script>
+<script src="assets/data/nfa-short.js"></script>
+<script src="assets/js/topic-page.js"></script>
+</body>
+</html>

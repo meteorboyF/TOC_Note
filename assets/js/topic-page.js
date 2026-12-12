@@ -79,7 +79,7 @@
       <div class="qbody"></div></details>`;
   }
 
-  function fill(el, q) {
+  let fill = function (el, q) {
     const body = el.querySelector('.qbody');
     if (body.dataset.ready) return;
     body.dataset.ready = '1';
@@ -132,7 +132,7 @@
           (q.build ? '<p class="small muted" style="margin-top:6px">Edges that jump between chains (not in the plain chain) are the <b>overlap shortcuts</b>: they let the parts share symbols.</p>' : '');
       }
     }
-  }
+  };
 
   // "answer to write" for tree questions: an accepting path, or why it is rejected
   function answer(n, strings) {
@@ -175,7 +175,42 @@
     }
     return q.mirrors ? `<div class="qpair">${parts.join('')}</div>` : parts.join('');
   }
-  side.innerHTML = T.types.map(t => `<a href="#t-${t.key}" data-key="${t.key}"><span class="num">${t.n}</span><span>${esc(t.title)}</span><span class="count">${byType[t.key].filter(isPast).length || ''}</span></a>`).join('');
+  const S = window.TOPIC_SHORT;
+  side.innerHTML = T.types.map(t => `<a href="#t-${t.key}" data-key="${t.key}"><span class="num">${t.n}</span><span>${esc(t.title)}</span><span class="count">${S ? '' : byType[t.key].filter(isPast).length || ''}</span></a>`).join('');
+  if (S) {
+    // short page: per type the pattern + 1–2 big questions, the rest as links
+    const typeOf = Object.fromEntries(T.types.map(t => [t.key, t]));
+    document.getElementById('finder').innerHTML = `<table class="finder"><tbody>${S.finder.map(([cue, key]) =>
+      `<tr><td>${cue}</td><td><a href="#t-${key}">Type ${typeOf[key].n} · ${esc(typeOf[key].title)}</a></td></tr>`).join('')}</tbody></table>`;
+    main.innerHTML = T.types.map(t => {
+      const s = S.types[t.key];
+      if (!s) return '';
+      const ids = new Set(s.picks.map(p => p.id));
+      const rest = byType[t.key].filter(q => isPast(q) && !ids.has(q.id));
+      return `<section class="type-section" id="t-${t.key}">
+        <div class="type-head"><span class="tnum">Type ${t.n}</span><h2>${esc(t.title)}</h2><span class="pill">${esc(t.tag)}</span></div>
+        <div class="type-grid">
+          <div class="callout tip"><div class="callout-title">🧩 The pattern</div><p><b>Shape:</b> ${s.shape}</p><p><b>States remember:</b> ${s.remember}</p></div>
+          <div class="callout"><div class="callout-title">📌 Rules</div><ul>${s.rules.map(r => `<li>${r}</li>`).join('')}</ul></div>
+        </div>
+        ${s.picks.map((p, i) => card(qs.find(x => x.id === p.id)).replace('<details class="q', `<details ${i === 0 ? 'open ' : ''}data-teaches="${esc(p.teaches)}" class="q`).replace('<span class="meta">', '<span class="meta"><span class="pill accent">Big question</span>')).join('')}
+        ${rest.length ? `<div class="practise"><span class="qlist-title">Same pattern, practise (${rest.length})</span><ul>${rest.map(q =>
+          `<li><a href="${S.full}#q-${q.id}">${esc(q.q)}</a> <span class="muted small">${esc(q.src)}</span></li>`).join('')}</ul></div>` : ''}
+      </section>`;
+    }).join('');
+    const baseFill = fill;
+    fill = (el, q) => {
+      if (el.querySelector('.qbody').dataset.ready) return;
+      baseFill(el, q);
+      const body = el.querySelector('.qbody');
+      body.insertAdjacentHTML('afterbegin', `<div class="callout good" style="margin-top:16px"><div class="callout-title">🎯 What this question teaches</div>${esc(el.dataset.teaches)}</div>`);
+      const ms = (q.mirrors || []).map(m => {
+        const t = m.see ? qs.find(x => x.id === m.see) : m;
+        return `<li><a href="${S.full}#q-${m.see || m.id}">${esc(t.q)}</a> <span class="muted small">(${esc(m.rel)})</span></li>`;
+      }).join('');
+      if (ms) body.insertAdjacentHTML('beforeend', `<div class="callout mirror-how" style="margin-top:14px"><div class="callout-title">⇄ Its mirror (solved on the full page)</div><ul>${ms}</ul></div>`);
+    };
+  } else
   main.innerHTML = T.types.map(t => {
     const list = byType[t.key];
     const worked = list.filter(q => !isPast(q)), past = list.filter(isPast);
