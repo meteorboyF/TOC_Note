@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFA Short — TOC Notes</title>
+<meta name="description" content="The short DFA page: for every question type, the pattern and one or two big questions that teach everything about that type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header id="top"></header>
+
+<div class="wrap">
+  <div class="layout">
+    <aside class="sidebar">
+      <h4>On this page</h4>
+      <a href="#finder-sec"><span class="num">★</span><span>Which type is it?</span></a>
+      <div id="side-types"></div>
+      <h4 style="margin-top:16px">Tools</h4>
+      <div style="display:flex;gap:6px">
+        <button class="btn" id="open-all" type="button">Expand all</button>
+        <button class="btn" id="close-all" type="button">Collapse</button>
+      </div>
+    </aside>
+
+    <main>
+      <h1>DFA Short</h1>
+      <p class="lead">The quick version of the <a href="dfa.html">full DFA page</a>. For each of the 12 types you get the <b>pattern</b> (what the states remember and the shape of the diagram) and the <b>1–2 big questions</b> that use everything in that type. Learn these and every other question of the type is a smaller version. The rest are listed under each type as practice, with links to their full solutions.</p>
+
+      <section class="type-section" id="finder-sec">
+        <div class="type-head"><span class="tnum">★</span><h2>Which type is it?</h2></div>
+        <div id="finder"></div>
+        <div class="callout tip"><div class="callout-title">🧭 Every type, same 3 questions</div>
+          <ol>
+            <li><b>What must I remember?</b> Each different thing is one state.</li>
+            <li><b>Does every state have an edge for every symbol?</b> Missing edges go to a dead state.</li>
+            <li><b>Which states accept?</b> Then test the shortest accepted string and one rejected string.</li>
+          </ol>
+        </div>
+      </section>
+
+      <div id="types"></div>
+    </main>
+  </div>
+</div>
+
+<footer id="foot"></footer>
+<script src="assets/js/common.js"></script>
+<script src="assets/vendor/viz-global.js"></script>
+<script src="assets/data/dfa-data.js"></script>
+<script src="assets/data/dfa-short.js"></script>
+<script src="assets/js/dfa-viz.js"></script>
+<script src="assets/js/dfa-short-page.js"></script>
+</body>
+</html>

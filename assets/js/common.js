@@ -4,6 +4,7 @@
     ['index.html', 'Home'],
     ['concepts.html', 'Basic Concepts'],
     ['dfa.html', 'DFA'],
+    ['dfa-short.html', 'DFA Short'],
     ['nfa.html', 'NFA'],
     ['enfa.html', 'ε-NFA'],
     ['tree.html', 'NFA Tree'],

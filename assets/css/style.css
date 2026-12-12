@@ -302,3 +302,11 @@ details.q.q-mirror { background: color-mix(in srgb, var(--mirror-soft) 45%, var(
 .pill.mirror { background: var(--mirror-soft); color: var(--mirror); }
 .callout.mirror-how { background: var(--mirror-soft); border-color: transparent; }
 .mirror-how .callout-title { color: var(--mirror); }
+
+/* DFA Short page */
+table.finder { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: .92rem; }
+table.finder td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.finder td:last-child { white-space: nowrap; font-weight: 600; }
+.practise { margin-top: 12px; }
+.practise ul { margin: 4px 0 0; padding-left: 20px; }
+.practise li { margin: 2px 0; }
